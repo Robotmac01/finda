@@ -1,0 +1,11 @@
+{
+  "name": "finda-api",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "devDependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "miniflare": "^4.20260730.0"
+  }
+}
