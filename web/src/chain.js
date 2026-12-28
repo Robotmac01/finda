@@ -18,7 +18,8 @@ export const connect = () => (ready ??= (async () => {
 /** Asks the contract what would happen. Throws the contract's own refusal. */
 export async function prepare(name, args) {
   const { client } = await connect();
-  const tx = await client[name](args);
+  // The SDK adds _ to names that JavaScript reserves, such as "case".
+  const tx = await (client[name] ?? client[`${name}_`]).call(client, args);
   if (rpc.Api.isSimulationError(tx.simulation)) throw new Error(tx.simulation.error);
   return tx;
 }
