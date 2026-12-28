@@ -5,3 +5,4 @@ dist/
 .wrangler/
 test_snapshots/
 target-wasm/
+e2e/shots/

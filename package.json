@@ -5,7 +5,9 @@
   "description": "A reward locked for whoever returns your lost things, on Stellar",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "test": "node --test api/test/*.test.js web/test/*.test.js",
     "build": "node web/build.mjs",
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
-    "miniflare": "^4.20260730.0"
+    "miniflare": "^4.20260730.0",
+    "playwright": "^1.66.1"
   }
 }
