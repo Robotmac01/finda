@@ -1,0 +1,31 @@
+name: site
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "scripts/**", "package-lock.json", ".github/workflows/site.yml"]
+  workflow_dispatch:
+    inputs:
+      contract:
+        description: Deploy a new contract to testnet first
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  id-token: write
+concurrency: site
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - if: inputs.contract
+        run: rustup target add wasm32v1-none
+      - if: inputs.contract
+        uses: stellar/stellar-cli@v30.0.1
+      - if: inputs.contract
+        run: stellar contract build --locked --optimize && npm run deploy:testnet && node scripts/publish.mjs --deployment
+      - run: test ! -f web/build.mjs || npm run build && node scripts/publish.mjs

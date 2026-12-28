@@ -73,7 +73,7 @@ async function relay(env, { func, auth }) {
 }
 
 async function gift(env, { address }) {
-  if (decodeAddress(address)?.kind !== "C") return refuse("Test dollars go to Finda accounts only");
+  if (!decodeAddress(address)) return refuse("That is not a Stellar address");
   const live = await deployment(env);
   if (!live) return refuse("Not deployed yet", 503);
   const { hash, already, error } = await sponsor(env).gift(address, live.token);
@@ -118,7 +118,7 @@ async function page(request, env, url) {
 }
 
 const policy = (env) => ["default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self'",
-  "img-src 'self' data: blob:", `connect-src 'self' ${new URL(env.RPC_URL).origin} https://testnet.mercurydata.app`, "media-src 'self' blob:",
+  "img-src 'self' data: blob: https://images.unsplash.com", `connect-src 'self' ${new URL(env.RPC_URL).origin} https://testnet.mercurydata.app`, "media-src 'self' blob:",
   "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"].join("; ");
 
 async function publish(request, env, url) {

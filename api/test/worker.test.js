@@ -68,14 +68,13 @@ test("other websites cannot use the sponsor", async () => {
   assert.equal((await app.post("/api/relay", { func: own("pay"), auth: [] }, { origin: "https://elsewhere.test" })).status, 403);
 });
 
-test("test dollars are given once, to accounts made here", async () => {
+test("test dollars are given once, to real addresses", async () => {
   const address = contract(20);
   const first = await app.post("/api/gift", { address });
   assert.equal(first.body.success, true, JSON.stringify(first.body));
   const sent = stellar.sent.at(-1).operations[0].func.toXdrObject?.() ?? stellar.sent.at(-1).operations[0].func;
   assert.match(JSON.stringify(sent, (_, value) => (typeof value === "bigint" ? String(value) : value)), /mint/);
   assert.equal((await app.post("/api/gift", { address })).body.already, true);
-  assert.equal((await app.post("/api/gift", { address: Keypair.random().publicKey() })).status, 400);
   assert.equal((await app.post("/api/gift", { address: "C123" })).status, 400);
 });
 

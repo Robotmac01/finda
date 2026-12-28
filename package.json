@@ -1,0 +1,26 @@
+{
+  "name": "finda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A reward locked for whoever returns your lost things, on Stellar",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "test": "node --test api/test/*.test.js web/test/*.test.js",
+    "build": "node web/build.mjs",
+    "start": "node scripts/start.mjs",
+    "journey": "node scripts/journey.mjs",
+    "deploy:testnet": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/host-grotesk": "^5.0.0",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "smart-account-kit": "0.11.1",
+    "uqr": "^0.1.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "miniflare": "^4.20260730.0"
+  }
+}
