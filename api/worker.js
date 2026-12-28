@@ -119,7 +119,7 @@ async function page(request, env, url) {
 
 const policy = (env) => ["default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self'",
   "img-src 'self' data: blob: https://images.unsplash.com", `connect-src 'self' ${new URL(env.RPC_URL).origin} https://testnet.mercurydata.app`, "media-src 'self' blob:",
-  "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"].join("; ");
+  "base-uri 'none'", "form-action 'self' https://github.com", "frame-ancestors 'none'"].join("; ");
 
 async function publish(request, env, url) {
   if (request.method !== "PUT") return refuse("Not allowed", 405);
