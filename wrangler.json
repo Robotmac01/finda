@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "finda",
+  "main": "api/worker.js",
+  "compatibility_date": "2026-08-01",
+  "kv_namespaces": [{ "binding": "SITE", "id": "aca629828f2a4332a02a6a2e11769194" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SPONSOR", "class_name": "Sponsor" },
+      { "name": "MAILBOX", "class_name": "Mailbox" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sponsor", "Mailbox"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4107", "simple": { "limit": 60, "period": 60 } }],
+  "vars": {
+    "RPC_URL": "https://soroban-testnet.stellar.org",
+    "HORIZON_URL": "https://horizon-testnet.stellar.org",
+    "FRIENDBOT_URL": "https://friendbot.stellar.org",
+    "NETWORK": "Test SDF Network ; September 2015",
+    "WALLET_WASM": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+    "REPOSITORY": "Robotmac01/finda",
+    "REPOSITORY_ID": "1515836932"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "network": "testnet",
+  "contract": "CAMSKSJD6JCJEP47BT46PCHHSWTTG77EMDPFCBS75UDR73ZFWXYLSPJD",
+  "token": "CCCWZHP5CL5BG7AL3UBN2DBGNERM3DYDEOUZQQ2YYUXFDHWAO4A776LP",
+  "asset": "TESTUSD:GDDPTQX66XF473CYH3QEZB7QNDLU4KNPAZHGGTCC7IUD5SZ2HUSWXKBU",
+  "sponsor": "GDC4JOTXWHIR43QWOPCDO3VDROFSNS47L6NXLR4F62FLVSSML5ZC4XX7",
+  "charities": [
+    {
+      "name": "Test charity account",
+      "address": "GDSN7VGRBFML53LW5NA73WLGS3JIYMKQIXOVCA2IJNKDNDNCWVUUBFLE"
+    }
+  ],
+  "wasmHash": "d2951c558249fc65851eb46a27cb360e7f7f17306d98962ca24e4720e667b7b9",
+  "deployedAt": "2026-12-28T23:51:47.731Z",
+  "transactions": {
+    "upload": "9913d6a9addc9e792bdc244aa3ee99a79767f6b88cd85e930b932c1b752a472d",
+    "deploy": "f74b5c65947b209ec0f001a277c465c421dae1b04e7d8f61134b27e01fdd8b4c"
+  },
+  "steps": [
+    {
+      "story": "Returned",
+      "what": "The owner registers a sticker",
+      "hash": "3048ff69d80cc9e38ae9b93b98b655b12e39266669b717f3748dcd55383bfcda"
+    },
+    {
+      "story": "Returned",
+      "what": "The owner locks $5",
+      "hash": "29eddce36c55decee50c0c21bcb0d6a5364c15cdbdf2aae9115f8e0fb0fa9973"
+    },
+    {
+      "story": "Returned",
+      "what": "A finder claims it with the sticker",
+      "hash": "4ba72aebd8a483af16d03efe45c074013c1c10e2089635a12a678c23e31b7ba4"
+    },
+    {
+      "story": "Returned",
+      "what": "The owner pays the finder",
+      "hash": "05eaa9b11822c8b4fbb2ef6d15ea51d1a91f495f2ac7943b1f109532f58fb87b"
+    },
+    {
+      "story": "Found it myself",
+      "what": "The owner registers a sticker",
+      "hash": "246b7a9e321d61d2677aca9fe6af6c0e461b0e64ecea53a338cf9076815097ba"
+    },
+    {
+      "story": "Found it myself",
+      "what": "The owner locks $5",
+      "hash": "9dccb36e64cbc5b7bf3bf9c485715a638796c61c75ba426ef2b027ef3ff444f6"
+    },
+    {
+      "story": "Found it myself",
+      "what": "The owner takes the reward back, before any claim",
+      "hash": "9f8bf25122d96d367ca0819666f4da250f9d63c3e1f2f7006b4abdc9a1589493"
+    },
+    {
+      "story": "Owner never paid",
+      "what": "The owner registers a sticker",
+      "hash": "db9e1fe7d1b124737db0bd92f85af86b989842154c0e3598418dd6f8b66ad3ff"
+    },
+    {
+      "story": "Owner never paid",
+      "what": "The owner locks $5",
+      "hash": "efea4845aadfa36dd89b5069eb9f25f51296794d06730bbcba69d61841a542ad"
+    },
+    {
+      "story": "Owner never paid",
+      "what": "A finder claims it with the sticker",
+      "hash": "d31ee2d7f8f9c37fb8dd904d2d730fac5d1d5528a1985e21b658716c593d2afd"
+    },
+    {
+      "story": "Owner never paid",
+      "what": "The time is up, so the reward goes to charity",
+      "hash": "c3e89b46128475670b4d4c4f40c2f3a60fa90e1f2a6f22cea28326e279b895e8"
+    },
+    {
+      "story": "Still claimed",
+      "what": "The owner registers a sticker",
+      "hash": "ce14e01ea53bf8d5459ae945bdea3f716a7ef605daca4c2dbbefa77e84b6625a"
+    },
+    {
+      "story": "Still claimed",
+      "what": "The owner locks $5",
+      "hash": "64b161654eef3df7fcfa5daaffd6f9c17537e0818ba1671c473af65edbd12bea"
+    },
+    {
+      "story": "Still claimed",
+      "what": "A finder claims it with the sticker",
+      "hash": "0ee89505a42f54ad37eabe2356e5306097a34ca045422cc48951d44266fd54d4"
+    }
+  ],
+  "proof": {
+    "tag": "bf9f4b9a8013e2d18254e99d93b52791b36fbabefa2087d029db64e960d8d790",
+    "case": 1,
+    "owner": "GATC6GJJLQJ3VBZUIGM4MYO333ABXYYU4GLSGNU22GO32VQYF5EU6IN2",
+    "finder": "GD7546NFNO4VJC5TMNKEFURPIYQTPKVSJVAZTAMFBRK5W3AFX2VJIQXX"
+  }
+}

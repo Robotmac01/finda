@@ -1,6 +1,11 @@
 name: journey
 on:
   workflow_dispatch:
+    inputs:
+      local:
+        description: Test a copy started with npm start instead of the live site
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -12,8 +17,15 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - if: inputs.local
+        name: Start Finda with the one command from the README
+        run: |
+          npm start > start.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://localhost:8787/deployment.json > /dev/null && break; sleep 1; done
+          cat start.log
+          echo "SITE_URL=http://localhost:8787" >> "$GITHUB_ENV"
       - run: node e2e/journey.mjs
-      - if: always()
+      - if: ${{ !cancelled() && !inputs.local }}
         name: Keep the screenshots on their own branch
         run: |
           cd e2e/shots && git init -q -b shots && git add . && git -c user.name=finda -c user.email=finda@users.noreply.github.com commit -qm "Screenshots of the latest journey"

@@ -21,8 +21,9 @@ button:disabled { opacity: 0.7; cursor: progress; }
 .ui-note--bad { padding: 0.625rem 0.875rem; border-radius: 0.875rem; background: #7a1f16; color: #fff; }
 .ui-quiet { min-height: 3.25rem; padding: 0.875rem 1.625rem; border: 0.0625rem solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--radius-3); background: transparent; font: 600 1rem/1.2 var(--font-1); cursor: pointer; }
 .ui-hero--photo .ui-quiet { background: color-mix(in srgb, var(--color-6) 60%, transparent); }
+a.ui-text { display: inline-flex; align-items: center; }
 .ui-text { min-height: 2.75rem; padding: 0; border: 0; background: none; font: 600 0.9375rem/1.2 var(--font-1); text-decoration: underline; text-underline-offset: 0.25rem; cursor: pointer; }
-.ui-pair { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: start; }
+.ui-pair { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .ui-list { display: grid; }
 .ui-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; min-height: 4.5rem; padding-block: 1rem; border-top: 0.0625rem solid color-mix(in srgb, currentColor 18%, transparent); text-decoration: none; overflow-wrap: anywhere; }
 .ui-tag { padding: 0.5rem 0.875rem; border-radius: var(--radius-3); background: color-mix(in srgb, currentColor 14%, transparent); font: 600 0.875rem/1.2 var(--font-1); }
