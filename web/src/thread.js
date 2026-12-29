@@ -12,6 +12,9 @@ const whereAmI = () => new Promise((done, fail) => {
     { enableHighAccuracy: true, timeout: 20_000, maximumAge: 60_000 });
 });
 
+// A message somebody is writing survives when the page draws itself again.
+const drafts = {};
+
 /** The conversation about one item. It refreshes while the page is open. */
 export async function thread(sticker, from) {
   const list = el("ol", { class: "ui-thread", "aria-live": "polite" });
@@ -24,7 +27,8 @@ export async function thread(sticker, from) {
   };
   await load();
   const timer = setInterval(() => { if (list.isConnected) load().catch(() => {}); else clearInterval(timer); }, 8000);
-  const input = el("textarea", { class: "m-field__input", id: "note", rows: 2, maxlength: 500, placeholder: from === "owner" ? "Where can we meet?" : t("I have it") });
+  const input = el("textarea", { class: "m-field__input", id: "note", rows: 2, maxlength: 500, placeholder: from === "owner" ? "Where can we meet?" : t("I have it"), oninput: ({ target }) => { drafts[sticker.id] = target.value; } });
+  input.value = drafts[sticker.id] ?? "";
   return el("section", { class: "ui-block ui-block--dark" },
     el("h2", { class: "m-text-3" }, t("Messages")),
     list,
@@ -33,7 +37,7 @@ export async function thread(sticker, from) {
       const text = input.value.trim();
       if (!text) throw told("Write something first.");
       await writeMail(sticker, { kind: "note", from, text });
-      input.value = "";
+      input.value = drafts[sticker.id] = "";
       await load();
     }),
     action(t("Share my spot"), t("Finding you"), async () => {

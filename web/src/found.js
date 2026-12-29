@@ -4,6 +4,7 @@ import { action, el, money, plain, short, show, when } from "./dom.js";
 import { stellar } from "./icons.js";
 import { readMail } from "./mail.js";
 import { qr } from "./qr.js";
+import { mark } from "./app/watch.js";
 import { t, useLanguage } from "./language.js";
 import { languageMenu } from "./picker.js";
 import { moodOf } from "./face.js";
@@ -20,9 +21,11 @@ const PHOTO = "https://images.unsplash.com/photo-1614330315526-166f2d71e544?w=12
 const hero = (...children) => el("section", { class: "ui-hero ui-hero--photo", style: `--photo:url(${PHOTO})` }, [languageMenu(() => page()), ...children]);
 const title = (text) => el("h1", { class: "m-text-2" }, text);
 
+let shown;
 async function page() {
   if (!sticker) return show(hero(title(t("Scan a sticker.")), el("a", { class: "m-btn", href: "/app" }, t("Make one"))));
   const state = await look(sticker.tag);
+  shown = mark(state);
   if (!state) return show(hero(talker(face, lines(face, { fresh: true })), title(t("This sticker is new.")), el("p", { class: "m-text-4" }, t("Is it yours? Put it on something you love.")), el("a", { class: "m-btn", href: `/app#start=${secret}.${face}` }, t("Use this sticker"))));
   const [me, owner, { name, receipts }] = await Promise.all([current("finder"), current("owner"), readMail(sticker)]);
   const item = name ?? t("Someone's item");
@@ -77,14 +80,13 @@ async function paid(item, latest, me, receipt) {
       el("a", { class: "ui-quiet ui-link", href: link }, stellar(), t("See it on Stellar"))));
 }
 
-let last = "";
 async function watch() {
   // Notices the owner's payment without the finder doing anything.
   if (!sticker || document.hidden) return;
-  const state = await look(sticker.tag);
-  const now = `${state?.cases}${state?.latest?.status}`;
-  if (last && now !== last) { await page(); scrollTo({ top: 0, behavior: "smooth" }); }
-  last = now;
+  const seen = shown;
+  const now = mark(await look(sticker.tag));
+  // The page may have drawn itself again while we were asking.
+  if (seen && seen === shown && now !== seen) { await page(); scrollTo({ top: 0, behavior: "smooth" }); }
 }
 const start = () => useLanguage().then(page).catch((error) => { console.error(error); show(hero(title(t("That did not load.")), el("p", { class: "m-text-4" }, t(plain(error))), action(t("Try again"), t("Loading"), start))); });
 start().then(() => setInterval(() => watch().catch(() => {}), 6000));

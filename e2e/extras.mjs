@@ -92,6 +92,16 @@ try {
   expect(alerts.length === 1, "The owner's phone was not rung");
   console.log(`ok  The owner's phone rang ${((Date.now() - from) / 1000).toFixed(1)} s after the claim: ${alerts[0]}`);
 
+  await finder.getByLabel("To the owner").fill("Half a message");
+  await finder.getByLabel("Language").selectOption("fr");
+  await button(finder, "Envoyer").waitFor();
+  await finder.getByLabel("Language").selectOption("en");
+  await button(finder, "Send").waitFor();
+  await finder.waitForTimeout(7000);
+  expect(await finder.getByLabel("To the owner").inputValue() === "Half a message", "A message being written was lost");
+  await finder.getByLabel("To the owner").fill("");
+  console.log("ok  A message being written survives the page's refreshes");
+
   await button(finder, "Share my spot").click();
   await finder.getByRole("link", { name: "Open this place in Maps" }).waitFor();
   await owner.goto(item);
