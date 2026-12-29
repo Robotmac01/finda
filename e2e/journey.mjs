@@ -39,6 +39,7 @@ try {
   const page = await open("/app");
   await fingerprint(page);
   await step("The app opens", () => page.getByRole("button", { name: "Create my account" }).waitFor());
+  await page.locator(".hello-top img").evaluate((image) => image.decode().catch(() => {}));
   await shot(page, "welcome");
   await step("A fingerprint makes an account with $20", async () => {
     await page.getByRole("button", { name: "Create my account" }).click();
