@@ -48,7 +48,8 @@ try {
   await owner.goto(`${SITE}/app`);
   await shot(owner, "alerts");
   await button(owner, "Turn on alerts").click();
-  await button(owner, "Turn on alerts").waitFor({ state: "detached" });
+  // The card goes away only when the server knows this phone. The first time, Chrome can take half a minute.
+  await owner.getByText("Hear it the moment it is found").waitFor({ state: "detached" });
   console.log("ok  Alerts are on");
 
   await owner.goto(item);
