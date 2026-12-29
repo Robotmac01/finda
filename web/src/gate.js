@@ -2,6 +2,8 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 
 // If a script does not arrive, such as in the seconds after an update, load the page again once.
 addEventListener("error", ({ target }) => {
+  // A photo that does not arrive leaves its plain panel, not a broken picture.
+  if (target?.tagName === "IMG") target.style.visibility = "hidden";
   if (target?.tagName !== "SCRIPT") return;
   try {
     if (sessionStorage.getItem("finda:again")) return;

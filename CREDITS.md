@@ -19,7 +19,7 @@
 | Wallet on the road | Emil Kalibradov |
 | Bags on a bench | Aedrian Salazar |
 | Car key | Mehmet Talha Onuk |
-| Keys in a hand | Maria Ziegler |
+| Keys in a hand | Jakub Żerdzicki |
 | Woman laughing | Brian Kungu |
 
 The people in the photos have no link to Finda and have not endorsed it.
