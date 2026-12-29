@@ -6,13 +6,14 @@ permissions:
 jobs:
   film:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium && (command -v ffmpeg || sudo apt-get install -y ffmpeg)
-      - run: node e2e/film.mjs
+      - run: timeout 360 node e2e/film.mjs
       - name: Keep the film on its own branch
         run: |
           mkdir out && cp e2e/film/finda.mp4 e2e/film/scenes.json out/ && cd out && git init -q -b film && git add . && git -c user.name=finda -c user.email=finda@users.noreply.github.com commit -qm "Film of the live app"
