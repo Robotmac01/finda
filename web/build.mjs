@@ -41,6 +41,7 @@ for (const file of bundle.outputFiles) {
 }
 
 const nav = asset("nav.js", JS, src("nav.js"));
+const early = asset("early.js", JS, src("early.js"));
 const gate = asset("gate.js", JS, src("gate.js"));
 files.set("index.html", { type: HTML, content: fill(landing, { font, icon, nav, gate, linea: asset("linea.js", JS, src("linea.js")) }) });
 // The app has its own menu, in the landing page's design. The footer is for pages, not for the app.
@@ -49,10 +50,24 @@ const links = [["/app", "My things"], ["/proof", "Proof"], ["/", "About Finda"]]
 const header = cut("<header", "</header>").replace(/(<ul class="(?:nav|menu)__links[^"]*"(?:[^">]|"[^"]*")*>)[\s\S]*?<\/ul>/g, `$1${links}</ul>`).replaceAll('href="#hero"', 'href="/"').replace("Finda, back to top", "Finda, home");
 const footer = cut("<footer", "</footer>").replace('href="#hero">Back to the top', 'href="#view">Back to the top').replaceAll(/href="#(?!view)/g, 'href="/#');
 const mark = /<svg[\s\S]*?<\/svg>/.exec(header)[0];
-const page = (file, values, shell = "shell.html") => files.set(file, { type: HTML, content: fill(src(shell), { mark, font, icon, css, nav, gate, header, footer, robots: "index", ...values }) });
-page("app.html", { title: "My things: Finda", description: "Stickers and rewards for your things.", script: scripts.app }, "app.html");
-page("sticker.html", { title: "You found something: Finda", description: "Return it and get the reward.", robots: "noindex", script: scripts.found });
-page("proof.html", { title: "Try to cheat it: Finda", description: "Test Finda's contract on Stellar testnet.", script: scripts.proof });
+// Asks for everything a page will need at the start, so nothing waits for something else to be read first.
+const ahead = (script) => {
+  const wanted = new Set();
+  const add = (name) => {
+    const { imports } = Object.entries(bundle.metafile.outputs).find(([path]) => path.endsWith(`/${name}`))[1];
+    for (const { path, kind } of imports) {
+      const next = path.split("/").pop();
+      if (kind === "import-statement" && !wanted.has(next)) { wanted.add(next); add(next); }
+    }
+  };
+  add(script);
+  return [...[...wanted].map((name) => `<link rel="modulepreload" href="/a/${name}">`),
+    '<link rel="preload" href="/deployment.json" as="fetch" crossorigin>', '<link rel="preconnect" href="https://soroban-testnet.stellar.org" crossorigin>'].join("\n");
+};
+const page = (file, values, shell = "shell.html") => files.set(file, { type: HTML, content: fill(src(shell), { mark, early, ahead: ahead(values.script), loader: fill(src("loader.html"), values), font, icon, css, nav, gate, header, footer, robots: "index", ...values }) });
+page("app.html", { title: "My things: Finda", description: "Stickers and rewards for your things.", wait: "Finding your things", script: scripts.app }, "app.html");
+page("sticker.html", { title: "You found something: Finda", description: "Return it and get the reward.", robots: "noindex", wait: "Checking the sticker", script: scripts.found });
+page("proof.html", { title: "Try to cheat it: Finda", description: "Test Finda's contract on Stellar testnet.", wait: "Asking Stellar", script: scripts.proof });
 files.set("404.html", { type: HTML, content: fill(src("404.html"), { css }) });
 
 rmSync("web/dist", { recursive: true, force: true });

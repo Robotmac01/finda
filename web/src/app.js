@@ -66,7 +66,7 @@ function frame(tab, title) {
       el("p", {}, "Account ", el("strong", {}, short(me))),
       el("a", { href: "/proof" }, "Proof"),
       el("a", { href: "/" }, "About Finda"),
-      el("button", { type: "button", onclick: async () => { await signOut("owner"); me = null; go("#"); } }, "Sign out")));
+      el("button", { type: "button", onclick: async () => { await signOut("owner"); me = null; last.clear(); go("#"); } }, "Sign out")));
   document.querySelector("#top").replaceChildren(
     title ? el("a", { class: "app-back", href: "#", "aria-label": "Back to my things" }, icon("back")) : brand, title && el("p", {}, title) || "", menu);
   const link = (name, label, href) => el("a", { href, class: name === "plus" ? "app-tabs__add" : "", "aria-current": tab === name && "page", "aria-label": label }, el("span", {}, icon(name)), label);
@@ -106,6 +106,12 @@ async function home() {
         : el("div", { class: "dash-empty" }, el("div", {}, ["keys", "bag", "wallet"].map((name) => el("span", { class: "dash-tile" }, icon(name)))),
           el("p", {}, "Nothing labelled yet."), el("a", { class: "m-btn-2", href: "#add" }, "Add your first thing"))));
 }
+
+/** Kept so that the next visit starts with this dashboard. early.js puts it back. */
+const last = {
+  save: () => { try { localStorage.setItem("finda:last", JSON.stringify(Object.fromEntries(["top", "view", "tabs"].map((id) => [id, document.getElementById(id).innerHTML])))); } catch { /* A full phone only means a slower start. */ } },
+  clear: () => localStorage.removeItem("finda:last"),
+};
 
 function add() {
   frame("plus", "Add a thing");
@@ -235,19 +241,19 @@ async function restore(secret) {
   go(`#thing=${sticker.id}`);
 }
 
-async function route() {
+async function route(event) {
   document.documentElement.classList.add("is-loading");
   try {
     me ??= await current("owner");
-    if (!me) return welcome();
+    if (!me) { last.clear(); return welcome(); }
     const [name, value] = location.hash.slice(1).split("=");
     if (name === "thing") await thing(value);
     else if (name === "add") add();
     else if (name === "lost") await lostPage();
     else if (name === "pay") await payPage(value);
     else if (name === "restore") await restore(value);
-    else await home();
-    scrollTo(0, 0);
+    else { await home(); last.save(); }
+    if (event) scrollTo(0, 0);
   } catch (error) {
     console.error(error);
     show(el("section", { class: "ui-hero" }, el("h1", { class: "m-text-2" }, "That did not load."), el("p", { class: "m-text-4" }, plain(error)), action("Try again", "Loading", route)));

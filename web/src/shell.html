@@ -11,12 +11,13 @@
 <link rel="preload" href="/a/{{font}}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/a/{{css}}">
 <script src="/a/{{gate}}"></script>
+{{ahead}}
 <script type="module" src="/a/{{script}}"></script>
 </head>
 <body class="m-text">
 <a class="skip-link m-text-6" href="#view">Skip to content</a>
 {{header}}
-<main id="view"><section class="ui-wait"><p class="m-text-4">One moment.</p><noscript><p>Finda needs JavaScript.</p></noscript></section></main>
+<main id="view">{{loader}}</main>
 {{footer}}
 <script src="/a/{{nav}}"></script>
 </body>

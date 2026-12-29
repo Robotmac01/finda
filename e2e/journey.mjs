@@ -88,6 +88,12 @@ try {
   await shot(page, "claimed");
   await page.goto(`${SITE}/app`);
   await step("The dashboard says it was found", () => page.getByText("Black backpack was found").waitFor());
+  await step("The next visit starts with the last dashboard", async () => {
+    await page.route("**/a/app.*.js", async (route) => { await new Promise((done) => setTimeout(done, 3000)); await route.continue(); });
+    await page.reload({ waitUntil: "commit" });
+    await page.getByText("Black backpack was found").waitFor({ timeout: 2500 });
+    await page.unroute("**/a/app.*.js");
+  });
   await shot(page, "dashboard");
   await page.goto(code);
   await step("The owner pays the finder", async () => {
