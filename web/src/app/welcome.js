@@ -8,6 +8,7 @@ import { go, session } from "./session.js";
 
 const PHOTO = "https://images.unsplash.com/photo-1760909148912-1f3f45ab3f5c?w=900&h=1000&q=75&auto=format&fit=crop&crop=bottom";
 
+/** Afterwards the person goes where they were heading, such as to a sticker they have just scanned. */
 export function welcome() {
   bare();
   const art = el("div", { class: "hello-face" });
@@ -30,8 +31,8 @@ export function welcome() {
       session.me = await create("owner");
       say("Adding $20 in test money.");
       await gift(session.me).catch(console.warn);
-      go("#");
+      go(location.hash || "#");
     }),
-    action("I have an account", "Opening", async () => { session.me = await signIn("owner"); go("#"); }, "ui-text"),
+    action("I have an account", "Opening", async () => { session.me = await signIn("owner"); go(location.hash || "#"); }, "ui-text"),
     el("p", { class: "on-stellar" }, "Built on ", stellar(), " Stellar")));
 }

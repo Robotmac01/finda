@@ -1,4 +1,4 @@
-// Uses alerts, the talking sticker, the poster, places and the finder's card on the live site.
+// Uses alerts, the talking sticker, the poster, places, the finder's card, a blank sticker and other languages on the live site.
 // It needs real Chrome with a screen, because only that can receive alerts: xvfb-run node e2e/extras.mjs
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -106,8 +106,36 @@ try {
   await picture(finder, "card");
   expect(/\/tx\/[0-9a-f]{64}$/.test(await finder.getByRole("link", { name: "See it on Stellar" }).getAttribute("href")), "The card should link to the payment");
   console.log("ok  The finder has a card that links to the payment");
+
+  const family = await tab();
+  // A blank sticker from a sheet is only a link that nobody has registered yet.
+  const blank = await family.evaluate(() => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+  await family.goto(`${SITE}/t#${blank}.2`);
+  await family.getByRole("link", { name: "Use this sticker" }).click();
+  await family.getByLabel("What is it?").fill("House keys");
+  await button(family, "Use this sticker").click();
+  await button(family, "Lock the reward").click();
+  await family.getByText("$5 is waiting.").waitFor();
+  await family.goto(`${SITE}/app#sheet`);
+  await family.reload();
+  expect(await family.locator(".sheet svg[role=img]").count() === 12, "A sheet should have 12 stickers");
+  await shot(family, "sheet");
+  console.log("ok  A blank sticker from a sheet is scanned, named and used");
+
+  const reader = await tab();
+  await reader.goto(`${SITE}/t#${blank}.2`);
+  await reader.getByLabel("Language").selectOption("yo");
+  await reader.getByRole("heading", { name: "$5 tí o bá dá a padà." }).waitFor();
+  await shot(reader, "yoruba");
+  await reader.reload();
+  await reader.getByRole("button", { name: "Béèrè fún un" }).waitFor();
+  await reader.getByLabel("Language").selectOption("ar");
+  await reader.getByRole("button", { name: "اطلب المكافأة" }).waitFor();
+  expect(await reader.locator("#view").getAttribute("dir") === "rtl", "Arabic should read from the right");
+  await shot(reader, "arabic");
+  console.log("ok  The finder reads it in another language, and the choice is kept");
   if (problems.length) throw new Error(`Errors on the page: ${problems.join("; ")}`);
-  console.log("All five extras work.");
+  console.log("All the extras work.");
 } catch (error) {
   for (const [i, page] of context.pages().entries()) await page.screenshot({ path: `e2e/shots/extra-failed-${i}.png` }).catch(() => {});
   throw error;

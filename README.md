@@ -104,7 +104,7 @@ npm start
 ## Tests
 
 - `cargo test`: 22 tests of the contract. They cover every ending, copied claims, early donations, wrong payees and limits.
-- `npm test`: 54 tests. Transactions built by our server are read back with the official Stellar SDK.
+- `npm test`: 61 tests. Transactions built by our server are read back with the official Stellar SDK.
 - `node e2e/journey.mjs`: plays the owner and the finder in a real browser on the live site.
 - `node e2e/judge.mjs`: follows the judge steps above, word for word, in two tabs.
 - `xvfb-run node e2e/extras.mjs`: turns on alerts in real Chrome, checks that a claim rings the phone, and uses the poster, the talking sticker, places and the card.

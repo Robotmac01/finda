@@ -1,3 +1,5 @@
+import { t } from "./language.js";
+
 // Builds page elements. Text is always set as text, so a message can never become code.
 export function el(name, props = {}, ...children) {
   const node = document.createElement(name);
@@ -29,7 +31,7 @@ export function action(label, busy, work, style = "m-btn") {
       await work((text) => { note.textContent = text; });
     } catch (error) {
       console.error(error);
-      note.textContent = plain(error);
+      note.textContent = t(plain(error));
       note.classList.add("ui-note--bad");
     }
     button.disabled = false;

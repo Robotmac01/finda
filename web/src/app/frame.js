@@ -24,6 +24,7 @@ export function frame(tab, title, back = "#") {
     el("div", {},
       el("p", {}, "Account ", el("strong", {}, short(session.me))),
       el("a", { href: explorer("contract", session.me), target: "_blank", rel: "noopener" }, stellar(), "See it on Stellar"),
+      el("a", { href: "#sheet" }, "Print a sticker sheet"),
       el("a", { href: "/proof" }, "Proof"),
       el("a", { href: "/" }, "About Finda"),
       el("button", { type: "button", onclick: async () => { await stopListening().catch(console.warn); await signOut("owner"); session.me = null; last.clear(); go("#"); } }, "Sign out")));

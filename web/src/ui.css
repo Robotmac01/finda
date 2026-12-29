@@ -162,6 +162,16 @@ a.ui-text { display: inline-flex; align-items: center; }
 .talk-mouth { transform-box: fill-box; transform-origin: 50% 40%; }
 .poster { justify-self: center; width: min(100%, 22rem); aspect-ratio: 4 / 5; border-radius: 1.5rem; box-shadow: var(--shadow-1); }
 .ui-link { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+.ui-language { display: inline-flex; align-items: center; justify-self: end; }
+.ui-language span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ui-language select { min-height: 2.75rem; padding: 0 0.875rem; border: 0.0625rem solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--radius-3); background: var(--color-6); color: var(--color-2); font: 600 0.9375rem/1 system-ui, sans-serif; }
+/* Our font lacks the letters of these languages, so their pages use the phone's own. */
+#view:is([lang="ha"], [lang="yo"], [lang="ig"], [lang="ar"], [lang="bn"], [lang="hi"], [lang="ja"], [lang="ko"], [lang="pl"], [lang="ru"], [lang="tr"], [lang="ur"], [lang="vi"], [lang="zh"]) { --font-1: system-ui, -apple-system, Roboto, "Noto Sans", sans-serif; font-family: var(--font-1); }
+#view:is([lang="ar"], [lang="bn"], [lang="hi"], [lang="ur"]) * { letter-spacing: 0; }
+#view:is([lang="ar"], [lang="bn"], [lang="hi"], [lang="ur"], [lang="ja"], [lang="ko"], [lang="zh"], [lang="vi"]) h1 { font-size: clamp(2.25rem, 9vw, 4rem); line-height: 1.25; }
+#view[dir="rtl"] .talk-bubble { border-radius: 1.25rem 1.25rem 0.25rem 1.25rem; }
+.sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; }
+.sheet svg { display: block; width: 100%; height: auto; }
 .ui-place { display: inline-flex; align-items: center; gap: 0.5rem; }
 .face { justify-self: center; width: min(100%, 17rem); filter: drop-shadow(0 0.75rem 1.25rem rgb(28 20 17 / 0.2)); rotate: -2deg; }
 .face > svg { display: block; width: 100%; height: auto; }
@@ -184,10 +194,12 @@ a.ui-text { display: inline-flex; align-items: center; }
 @keyframes talk-mouth { from { transform: scaleY(0.25); } to { transform: scaleY(1.15); } }
 @keyframes face-in { from { scale: 0.92; rotate: -7deg; } }
 @keyframes face-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
-@media print { .app-tabs, .app-top, .app #view > :not(:has(.face)) { display: none; } }
+@media print { .app-tabs, .app-top, .app #view > :not(:has(.face, .sheet)) { display: none; } }
 
 @media print {
   body * { visibility: hidden; }
+  .sheet, .sheet * { visibility: visible; animation: none !important; }
+  .sheet { position: fixed; inset: 0.8cm 0 auto; width: 17cm; margin-inline: auto; gap: 0.5cm 1cm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .face, .face * { visibility: visible; animation: none !important; }
   .face { position: fixed; top: 1cm; left: 1cm; width: 5.5cm; filter: none; rotate: none; outline: 1px dashed #777; outline-offset: 2mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

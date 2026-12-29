@@ -21,4 +21,4 @@
 
 **Market fit, 25.** Everyone loses things. The finder needs only a camera and a fingerprint. The owner's phone rings when something is found, and a poster can go on WhatsApp. Test money today. USDC and a way to cash out come next.
 
-**Code quality, 20.** 22 contract tests, 54 server and app tests, and three browser tests. Checks run on every push.
+**Code quality, 20.** 22 contract tests, 61 server and app tests, and three browser tests. Checks run on every push.
