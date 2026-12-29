@@ -57,6 +57,13 @@ test("the contract's refusal is passed on, and nothing is sent", async () => {
   assert.equal(stellar.sent.length, before);
 });
 
+test("a full testnet server is asked again", async () => {
+  stellar.state.busy = 3;
+  const { status } = await app.post("/api/relay", { func: own("lost"), auth: [] });
+  assert.equal(status, 200);
+  assert.equal(stellar.state.busy, 0);
+});
+
 test("an action that costs too much is not sponsored", async () => {
   stellar.state.price = "60000000";
   const { body } = await app.post("/api/relay", { func: own("lost"), auth: [] });

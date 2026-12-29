@@ -1,5 +1,6 @@
 // An account is a Stellar smart account that opens with a fingerprint, face or
 // screen lock. The key never leaves the phone, and Finda pays the network fees.
+import "./patient.js";
 import { IndexedDBStorage, SmartAccountKit } from "smart-account-kit";
 import { NETWORK, RPC_URL, post, prepare } from "./chain.js";
 

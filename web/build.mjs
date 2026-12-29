@@ -41,13 +41,14 @@ for (const file of bundle.outputFiles) {
 }
 
 const nav = asset("nav.js", JS, src("nav.js"));
-files.set("index.html", { type: HTML, content: fill(landing, { font, icon, nav, gate: asset("gate.js", JS, src("gate.js")), linea: asset("linea.js", JS, src("linea.js")) }) });
+const gate = asset("gate.js", JS, src("gate.js"));
+files.set("index.html", { type: HTML, content: fill(landing, { font, icon, nav, gate, linea: asset("linea.js", JS, src("linea.js")) }) });
 // The app has its own menu, in the landing page's design. The footer is shared.
 const cut = (from, to) => landing.slice(landing.indexOf(from), landing.indexOf(to) + to.length);
 const links = [["/app", "My things"], ["/proof", "Proof"], ["/", "About Finda"]].map(([to, name]) => `<li><a class="m-link-2" href="${to}">${name}</a></li>`).join("");
 const header = cut("<header", "</header>").replace(/(<ul class="(?:nav|menu)__links[^"]*"(?:[^">]|"[^"]*")*>)[\s\S]*?<\/ul>/g, `$1${links}</ul>`).replaceAll('href="#hero"', 'href="/"').replace("Finda, back to top", "Finda, home");
 const footer = cut("<footer", "</footer>").replace('href="#hero">Back to the top', 'href="#view">Back to the top').replaceAll(/href="#(?!view)/g, 'href="/#');
-const page = (file, values) => files.set(file, { type: HTML, content: fill(src("shell.html"), { font, icon, css, nav, header, footer, robots: "index", ...values }) });
+const page = (file, values) => files.set(file, { type: HTML, content: fill(src("shell.html"), { font, icon, css, nav, gate, header, footer, robots: "index", ...values }) });
 page("app.html", { title: "My things: Finda", description: "Stickers and rewards for your things.", script: scripts.app });
 page("sticker.html", { title: "You found something: Finda", description: "Return it and get the reward.", robots: "noindex", script: scripts.found });
 page("proof.html", { title: "Try to cheat it: Finda", description: "Test Finda's contract on Stellar testnet.", script: scripts.proof });

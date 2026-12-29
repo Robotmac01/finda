@@ -1,7 +1,9 @@
 // Talks to the Finda contract on Stellar testnet.
+import "./patient.js";
+import { RPC_URL } from "./network.js";
 import { Asset, Networks, contract, rpc } from "@stellar/stellar-sdk";
 
-export const RPC_URL = "https://soroban-testnet.stellar.org";
+export { RPC_URL };
 export const NETWORK = Networks.TESTNET;
 export const explorer = (kind, id) => `https://stellar.expert/explorer/testnet/${kind}/${id}`;
 

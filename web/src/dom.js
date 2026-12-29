@@ -54,6 +54,7 @@ export function plain(error) {
   if (code === "10" || /balance is not sufficient|BalanceError/i.test(text)) return "There is not enough money in this account.";
   if (/NotAllowed|timed out or was not allowed|cancel|abort/i.test(text)) return "The fingerprint check was closed. Try again when you are ready.";
   if (/not supported|PublicKeyCredential|webauthn is not/i.test(text)) return "This browser cannot use a fingerprint or screen lock. Open the link in Chrome or Safari.";
+  if (/queue full|retry later/i.test(text)) return "Stellar testnet is very busy. Wait a moment, then try again.";
   if (/Failed to fetch|NetworkError|Load failed/i.test(text)) return "No connection. Check your internet and try again.";
   return text.length < 160 ? text : "Stellar did not accept that. Try again in a moment.";
 }

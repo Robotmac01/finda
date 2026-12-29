@@ -9,7 +9,7 @@ export const LIVE = { contract: contract(1), token: contract(2) };
 
 /** Stands in for Stellar. It checks each transaction with the official SDK, as the network would. */
 export async function network() {
-  const accounts = new Map(), sent = [], state = { price: "1000", refuse: false };
+  const accounts = new Map(), sent = [], state = { price: "1000", refuse: false, busy: 0 };
   const read = (envelope) => TransactionBuilder.fromXDR(envelope, Networks.TESTNET);
   const answers = {
     simulateTransaction: ({ transaction }) => {
@@ -41,6 +41,7 @@ export async function network() {
     }
     const { method, params } = JSON.parse(body);
     let result, error;
+    if (state.busy > 0) { state.busy--; return res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32004, message: "preflight queue full; retry later" } })); }
     try { result = answers[method](params); } catch (cause) { error = { message: cause.message }; }
     res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result, error }));
   });

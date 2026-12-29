@@ -4,6 +4,7 @@ import { encodeAddress, fromBase64, hex, invoke, toBase64, transaction, val } fr
 const GIFT = 200_000_000n; // 20 test dollars, with 7 decimals
 const MAX_FEE = 50_000_000; // 5 test XLM
 const BASE_FEE = 100_000;
+const BUSY = -32004; // the public server's "queue full, retry later"
 
 /**
  * Pays network fees so that people need no XLM. It makes its own testnet key the
@@ -45,13 +46,18 @@ export class Sponsor extends DurableObject {
   }
 
   async rpc(method, params) {
-    const answer = await fetch(this.env.RPC_URL, {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    });
-    const { result, error } = await answer.json();
-    if (error) throw new Error(error.message);
-    return result;
+    for (let tries = 1; ; tries++) {
+      const answer = await fetch(this.env.RPC_URL, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      });
+      const full = answer.status === 429 || answer.status === 503;
+      const { result, error } = full ? { error: { code: BUSY } } : await answer.json();
+      if (!error) return result;
+      if (error.code !== BUSY) throw new Error(error.message);
+      if (tries === 5) throw new Error("Stellar testnet is very busy. Wait a moment, then try again");
+      await new Promise((done) => setTimeout(done, tries * Number(this.env.POLL_MS ?? 1000)));
+    }
   }
 
   /** Sends one action and waits for the network's answer. */
