@@ -2,6 +2,7 @@
 // screen lock. The key never leaves the phone, and Finda pays the network fees.
 import "./patient.js";
 import { IndexedDBStorage, SmartAccountKit } from "smart-account-kit";
+import { told } from "./dom.js";
 import { NETWORK, RPC_URL, post, prepare } from "./chain.js";
 
 // Published on testnet by the kit's authors. See docs/ARCHITECTURE.md.
@@ -23,13 +24,13 @@ export async function current(role) {
 export async function create(role) {
   const name = role === "owner" ? "My things" : "My rewards";
   const made = await kit(role).createWallet("Finda", name, { autoSubmit: true });
-  if (made.submitResult && !made.submitResult.success) throw made.submitResult.error ?? new Error("The account was not created. Try again");
+  if (made.submitResult && !made.submitResult.success) throw made.submitResult.error ?? told("The account was not created. Try again.");
   return made.contractId;
 }
 
 export async function signIn(role) {
   const found = await kit(role).connectWallet({ fresh: true });
-  if (!found) throw new Error("No account was chosen");
+  if (!found) throw told("No account was chosen.");
   return found.contractId;
 }
 
@@ -40,6 +41,6 @@ export const gift = (address) => post("/api/gift", { address });
 export async function approve(role, name, args) {
   const tx = await prepare(name, args);
   const sent = await kit(role).signAndSubmit(tx);
-  if (!sent.success) throw sent.error ?? new Error("That did not go through");
+  if (!sent.success) throw sent.error ?? told("That did not go through. Try again.");
   return sent.hash;
 }

@@ -1,5 +1,6 @@
 // Talks to the Finda contract on Stellar testnet.
 import "./patient.js";
+import { told } from "./dom.js";
 import { RPC_URL } from "./network.js";
 import { Asset, Networks, contract, rpc } from "@stellar/stellar-sdk";
 
@@ -11,7 +12,7 @@ let ready;
 /** Loads the live contract's address, then its functions from the network itself. */
 export const connect = () => (ready ??= (async () => {
   const answer = await fetch("/deployment.json");
-  if (!answer.ok) throw new Error("Finda is being set up. Try again in a few minutes");
+  if (!answer.ok) throw told("Finda is being set up. Try again in a few minutes.");
   const live = await answer.json();
   const client = await contract.Client.from({ contractId: live.contract, rpcUrl: RPC_URL, networkPassphrase: NETWORK });
   return { live, client, server: new rpc.Server(RPC_URL) };

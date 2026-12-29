@@ -57,6 +57,17 @@ test("the contract's refusal is passed on, and nothing is sent", async () => {
   assert.equal(stellar.sent.length, before);
 });
 
+test("technical details of a refusal are not passed on", async () => {
+  stellar.state.refuse = "HostError: Error(Auth, InvalidAction) diagnostic: contract CABC, key 0xdeadbeef";
+  const { status, body } = await app.post("/api/relay", { func: own("lost"), auth: [] });
+  stellar.state.refuse = "HostError: Error(Contract, #10) balance is not sufficient to spend: 5";
+  const poor = await app.post("/api/relay", { func: own("lost"), auth: [] });
+  stellar.state.refuse = false;
+  assert.equal(status, 422);
+  assert.equal(body.error, "Stellar did not accept that. Try again");
+  assert.equal(poor.body.error, "There is not enough money in this account");
+});
+
 test("a full testnet server is asked again", async () => {
   stellar.state.busy = 3;
   const { status } = await app.post("/api/relay", { func: own("lost"), auth: [] });

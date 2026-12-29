@@ -1,6 +1,6 @@
 import { balance, connect, explorer, look } from "./chain.js";
-import { action, el, money, plain, short, show, when } from "./dom.js";
-import { icon, kindOf } from "./icons.js";
+import { action, el, money, plain, short, show, told, when } from "./dom.js";
+import { icon, kindOf, stellar } from "./icons.js";
 import { readMail, writeMail } from "./mail.js";
 import { LOOKS, face, picture } from "./face.js";
 import { newSecret, openSticker, fromHex } from "./sticker.js";
@@ -53,7 +53,8 @@ function welcome() {
       await gift(me).catch(console.warn);
       go("#");
     }),
-    action("I have an account", "Opening", async () => { me = await signIn("owner"); go("#"); }, "ui-text")));
+    action("I have an account", "Opening", async () => { me = await signIn("owner"); go("#"); }, "ui-text"),
+    el("p", { class: "on-stellar" }, "Built on ", stellar(), " Stellar")));
 }
 
 const round = (name, label, href) => el("a", { class: "dash-act", href }, el("span", {}, icon(name)), label);
@@ -64,6 +65,7 @@ function frame(tab, title) {
   const menu = el("details", { class: "app-menu" }, el("summary", { "aria-label": "Account" }, icon("user")),
     el("div", {},
       el("p", {}, "Account ", el("strong", {}, short(me))),
+      el("a", { href: explorer("contract", me), target: "_blank", rel: "noopener" }, stellar(), "See it on Stellar"),
       el("a", { href: "/proof" }, "Proof"),
       el("a", { href: "/" }, "About Finda"),
       el("button", { type: "button", onclick: async () => { await signOut("owner"); me = null; last.clear(); go("#"); } }, "Sign out")));
@@ -122,7 +124,7 @@ function add() {
       el("button", { type: "button", onclick: () => { name.value = `My ${label.toLowerCase()}`; name.focus(); } }, icon(kind), label))),
     action("Make its sticker", "Making it", async (say) => {
       const label = name.value.trim();
-      if (!label) throw new Error("Give it a name.");
+      if (!label) throw told("Give it a name.");
       const { live } = await connect();
       const sticker = openSticker(newSecret());
       say("Approve on your phone.");
@@ -195,6 +197,8 @@ function lost(sticker, refresh) {
   return el("div", {}, form,
     action("Lock the reward", "Locking", async (say) => {
       const { reward, hold } = Object.fromEntries(new FormData(form));
+      const held = await balance(me);
+      if (held < BigInt(reward) * DOLLAR) throw told(`You have ${money(held)}. Pick a smaller reward.`);
       say("Approve on your phone.");
       await approve("owner", "lost", { tag: sticker.tag, reward: BigInt(reward) * DOLLAR, hold: BigInt(hold), charity: 0 });
       await refresh();
@@ -236,7 +240,7 @@ async function payPage(text) {
 async function restore(secret) {
   const sticker = openSticker(secret);
   const state = sticker && await look(sticker.tag);
-  if (!state || state.owner !== me) throw new Error("That sticker belongs to another account.");
+  if (!state || state.owner !== me) throw told("That sticker belongs to another account.");
   shelf.add({ secret, name: (await readMail(sticker)).name ?? "My item" });
   go(`#thing=${sticker.id}`);
 }

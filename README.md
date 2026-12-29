@@ -98,7 +98,7 @@ npm start
 ## Tests
 
 - `cargo test`: 22 tests of the contract. They cover every ending, copied claims, early donations, wrong payees and limits.
-- `npm test`: 26 tests. Transactions built by our server are read back with the official Stellar SDK.
+- `npm test`: 30 tests. Transactions built by our server are read back with the official Stellar SDK.
 - `node e2e/journey.mjs`: plays the owner and the finder in a real browser on the live site.
 
 ## Layout

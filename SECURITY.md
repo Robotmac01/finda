@@ -33,7 +33,7 @@ The contract has no admin and cannot be upgraded. The list of charities is fixed
 
 ## Checks we ran
 
-- 22 contract tests and 26 server and app tests.
+- 22 contract tests and 30 server and app tests.
 - A browser test of the full journey on the live site, with a virtual fingerprint reader.
 - Four attempts to cheat against the live contract. They can be repeated at `/proof`.
 - A search of the files and the git history for keys.

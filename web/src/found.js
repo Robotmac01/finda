@@ -1,5 +1,6 @@
 import { balance, connect, explorer, look, relay } from "./chain.js";
 import { action, el, money, plain, short, show, when } from "./dom.js";
+import { stellar } from "./icons.js";
 import { readMail } from "./mail.js";
 import { qr } from "./qr.js";
 import { openSticker } from "./sticker.js";
@@ -52,7 +53,7 @@ function handover(latest) {
     action("I cannot return it", "Giving it up", async () => { await approve("finder", "give_up", { tag: sticker.tag, case: latest.number }); await page(); }, "ui-quiet"));
 }
 
-const paid = async (latest, me) => hero(el("h1", { class: "m-text-2" }, `${money(latest.reward)} is yours.`), el("p", { class: "m-text-4" }, `You have ${money(await balance(me))} in test money.`), el("a", { class: "m-btn", href: explorer("contract", me) }, "See it on Stellar"));
+const paid = async (latest, me) => hero(el("h1", { class: "m-text-2" }, `${money(latest.reward)} is yours.`), el("p", { class: "m-text-4" }, `You have ${money(await balance(me))} in test money.`), el("a", { class: "m-btn", href: explorer("contract", me) }, stellar(), "See it on Stellar"));
 
 let last = "";
 async function watch() {

@@ -47,16 +47,28 @@ const REASONS = {
 };
 export const reason = (code) => REASONS[code];
 
+/** An error whose words were written for the person reading them. */
+export const told = (text) => Object.assign(new Error(text), { told: true });
+
+const MEANINGS = [
+  // This comes first, because money has its own numbered errors.
+  [/not enough money|balance is not sufficient|not within the allowed range|BalanceError/i, "There is not enough money in this account."],
+  [/NotAllowed|not allowed by the user|timed out or was not allowed|cancel|abort/i, "The fingerprint check was closed. Try again when you are ready."],
+  [/not supported|PublicKeyCredential|webauthn is not/i, "This browser cannot use a fingerprint or screen lock. Open the link in Chrome or Safari."],
+  [/Failed to fetch|NetworkError|Load failed|network connection/i, "No connection. Check your internet and try again."],
+  [/queue full|retry later|very busy/i, "Stellar is very busy. Wait a moment, then try again."],
+  [/too many requests/i, "That was a lot of tries. Wait a minute, then try again."],
+  [/no answer from the network|still pending/i, "Stellar is slow to answer. Refresh in a minute before you try again."],
+  [/scan the sticker/i, "Scan the sticker to write to its owner."],
+];
+
+/** What to say about an error. Anything we did not write ourselves is never shown. */
 export function plain(error) {
+  if (error?.told) return error.message;
   const text = String(error?.message ?? error);
-  const code = /Error\(Contract, #(\d+)\)/.exec(text)?.[1];
-  if (REASONS[code]) return REASONS[code];
-  if (code === "10" || /balance is not sufficient|BalanceError/i.test(text)) return "There is not enough money in this account.";
-  if (/NotAllowed|timed out or was not allowed|cancel|abort/i.test(text)) return "The fingerprint check was closed. Try again when you are ready.";
-  if (/not supported|PublicKeyCredential|webauthn is not/i.test(text)) return "This browser cannot use a fingerprint or screen lock. Open the link in Chrome or Safari.";
-  if (/queue full|retry later/i.test(text)) return "Stellar testnet is very busy. Wait a moment, then try again.";
-  if (/Failed to fetch|NetworkError|Load failed/i.test(text)) return "No connection. Check your internet and try again.";
-  return text.length < 160 ? text : "Stellar did not accept that. Try again in a moment.";
+  const meaning = MEANINGS.find(([words]) => words.test(text));
+  if (meaning) return meaning[1];
+  return REASONS[/Error\(Contract, #(\d+)\)/.exec(text)?.[1]] ?? "That did not work. Try again in a moment.";
 }
 
 export const money = (amount) => {

@@ -57,6 +57,16 @@ async function api(request, env, url) {
   return refuse("Not found", 404);
 }
 
+const SAYABLE = /^(Stellar |No answer from the network|This action costs)/;
+/** The contract's numbered refusals and our own sentences may leave. Anything else stays in the log. */
+function safe(error) {
+  if (/balance is not sufficient|not within the allowed range/i.test(error)) return "There is not enough money in this account";
+  const code = /Error\(Contract, #\d+\)/.exec(error)?.[0];
+  if (code || SAYABLE.test(error)) return code ?? error;
+  console.warn(error);
+  return "Stellar did not accept that. Try again";
+}
+
 /** Checks that a request is one of Finda's own actions, then pays for it. */
 async function relay(env, { func, auth }) {
   const isText = (value) => typeof value === "string" && /^[A-Za-z0-9+/]+=*$/.test(value);
@@ -69,7 +79,7 @@ async function relay(env, { func, auth }) {
   if (!allowed) return refuse("Finda only pays for its own actions", 403);
   if (auth.some((approval) => usesSponsor(fromBase64(approval)))) return refuse("The sponsor does not approve actions", 403);
   const { hash, error } = await sponsor(env).submit(func, auth);
-  return error ? json({ success: false, error, hash }, 422) : json({ success: true, hash, status: "confirmed" });
+  return error ? json({ success: false, error: safe(error), hash }, 422) : json({ success: true, hash, status: "confirmed" });
 }
 
 async function gift(env, { address }) {
@@ -77,7 +87,7 @@ async function gift(env, { address }) {
   const live = await deployment(env);
   if (!live) return refuse("Not deployed yet", 503);
   const { hash, already, error } = await sponsor(env).gift(address, live.token);
-  return error ? json({ success: false, error }, 422) : json({ success: true, hash, already });
+  return error ? json({ success: false, error: safe(error) }, 422) : json({ success: true, hash, already });
 }
 
 /** Only someone holding the sticker can write, because its key must sign the message. */

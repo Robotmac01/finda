@@ -1,5 +1,6 @@
 import { connect, explorer, lookCase, prepare } from "./chain.js";
 import { action, el, money, plain, reason, show } from "./dom.js";
+import { stellar } from "./icons.js";
 import { fromHex } from "./sticker.js";
 
 const outside = (text, href) => el("a", { class: "m-link", href, target: "_blank", rel: "noopener" }, text);
@@ -40,7 +41,7 @@ async function page() {
       attempt("Pay a friend", "pay", { ...base, finder: proof.owner }, 10),
       attempt("Swap the finder", "found", { ...base, finder: proof.owner, proof: new Uint8Array(64) }, 8),
       attempt("Send it to charity now", "donate", base, 12))),
-    el("section", { class: "ui-block ui-block--warm" }, el("h2", { class: "m-text-3" }, "Real transactions"),
+    el("section", { class: "ui-block ui-block--warm" }, el("h2", { class: "m-text-3" }, stellar(), " Real transactions"),
       Object.entries(stories).map(([story, steps]) => el("div", { class: "ui-story" }, el("h3", { class: "m-text-5" }, story),
         el("ol", {}, steps.map(({ what, hash }) => el("li", {}, outside(what, explorer("tx", hash)))))))),
     el("section", { class: "ui-block" }, el("h2", { class: "m-text-3" }, "Contract"),

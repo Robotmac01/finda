@@ -1,4 +1,6 @@
-// Line icons from Lucide, ISC license. See CREDITS.md.
+// Line icons from Lucide, ISC license, and the Stellar logo. See CREDITS.md.
+import logo from "./stellar.svg";
+
 const SHAPES = {
   home: "M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 21v-8h6v8",
   plus: "M5 12h14 M12 5v14",
@@ -27,5 +29,15 @@ export function icon(name) {
   const path = document.createElementNS(svg.namespaceURI, "path");
   path.setAttribute("d", SHAPES[name]);
   svg.append(path);
+  return svg;
+}
+
+/** The Stellar logo, unchanged. The word beside it is what a screen reader says. */
+export function stellar() {
+  const svg = document.importNode(new DOMParser().parseFromString(logo, "image/svg+xml").documentElement, true);
+  svg.querySelector("title").remove();
+  svg.removeAttribute("role");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "stellar");
   return svg;
 }

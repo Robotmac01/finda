@@ -14,7 +14,7 @@ export async function network() {
   const answers = {
     simulateTransaction: ({ transaction }) => {
       read(transaction);
-      if (state.refuse) return { error: "HostError: Error(Contract, #8)" };
+      if (state.refuse) return { error: state.refuse === true ? "HostError: Error(Contract, #8)" : state.refuse };
       return { transactionData: new SorobanDataBuilder().setResourceFee(state.price).build().toXdr("base64"), minResourceFee: state.price, results: [{ auth: [], xdr: "AAAAAQ==" }] };
     },
     sendTransaction: ({ transaction }) => {

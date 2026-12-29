@@ -4,6 +4,8 @@
 
 **App screens:** the layout takes ideas from [Welcome Screen](https://21st.dev/@ravikatiyar162/components/onboarding-welcome-screen), [Wallet Card](https://21st.dev/@my/components/wallet-card) and [Bottom Menu](https://21st.dev/@0xUrvish/components/bottom-menu) on 21st.dev. No code was copied. The sticker faces are our own. Icons are based on Lucide, ISC license.
 
+**Stellar logo:** from Simple Icons, CC0. It is a mark of the Stellar Development Foundation, used unchanged to say what Finda is built on. Finda is not affiliated with the foundation.
+
 **Font:** Host Grotesk, SIL Open Font License.
 
 **Photos**, all from Unsplash under the Unsplash License:

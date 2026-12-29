@@ -1,4 +1,4 @@
-import { action, el } from "./dom.js";
+import { action, el, told } from "./dom.js";
 import { readMail, writeMail } from "./mail.js";
 
 /** The conversation about one item. It refreshes while the page is open. */
@@ -19,7 +19,7 @@ export async function thread(sticker, from) {
     el("div", { class: "m-field" }, el("label", { class: "m-field__label", for: "note" }, from === "owner" ? "To the finder" : "To the owner"), input),
     action("Send", "Sending", async () => {
       const text = input.value.trim();
-      if (!text) throw new Error("Write something first.");
+      if (!text) throw told("Write something first.");
       await writeMail(sticker, { kind: "note", from, text });
       input.value = "";
       await load();

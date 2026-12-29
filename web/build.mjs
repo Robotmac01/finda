@@ -20,7 +20,8 @@ const font = asset("host.woff2", "font/woff2", readFileSync("node_modules/@fonts
 const icon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1b1411"/><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M46 20A20 20 0 1 0 52 34" stroke="#faf5f0"/><path d="M22 32l10 10L56 16" stroke="#33cc7a"/></g></svg>');
 
 // The app's screens reuse the landing page's own colours, type and buttons.
-const landing = src("index.html");
+const stellar = src("stellar.svg").replace(/<title>.*?<\/title>/, "").replace('role="img"', 'aria-hidden="true" style="display:inline-block;width:1.15em;height:1.15em;margin:0;fill:currentColor;stroke:none;vertical-align:-.2em"');
+const landing = src("index.html").replaceAll("{{stellar}}", stellar);
 const part = (name) => {
   const found = new RegExp(`<style data-8b-part="${name}">([\\s\\S]*?)</style>`).exec(landing);
   if (!found) throw new Error(`The template has no part called ${name}`);
@@ -31,7 +32,7 @@ const css = asset("app.css", CSS, [face, ...["layers", "tokens", "base", "system
 
 const bundle = await build({
   entryPoints: ["app", "found", "proof"].map((name) => `web/src/${name}.js`), outdir: "web/dist/a", entryNames: "[name].[hash]", chunkNames: "shared.[hash]",
-  bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", platform: "browser", write: false, metafile: true, legalComments: "none",
+  bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", platform: "browser", write: false, metafile: true, loader: { ".svg": "text" }, legalComments: "none",
 });
 const scripts = {};
 for (const file of bundle.outputFiles) {
