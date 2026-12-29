@@ -22,8 +22,3 @@
 **Market fit, 25.** Everyone loses things. The finder needs only a camera and a fingerprint. Test money today. USDC and a way to cash out come next.
 
 **Code quality, 20.** 22 contract tests, 30 server and app tests, and a browser test. Checks run on every push.
-
-## Still to do by the entrant
-
-- Register for the hackathon on DoraHacks.
-- Submit the project before 21:00 Lagos time (20:00 UTC) on 29 December 2026.
