@@ -5,7 +5,7 @@ document.querySelector("[data-film]")?.addEventListener("click", (event) => {
   const cover = event.currentTarget;
   const frame = Object.assign(document.createElement("iframe"), {
     title: "Finda, the film", allow: "autoplay; encrypted-media; fullscreen; picture-in-picture", allowFullscreen: true,
-    referrerPolicy: "strict-origin-when-cross-origin", src: `https://www.youtube-nocookie.com/embed/${cover.dataset.film}?autoplay=1&rel=0&playsinline=1`,
+    referrerPolicy: "strict-origin-when-cross-origin", src: `https://www.youtube.com/embed/${cover.dataset.film}?autoplay=1&rel=0&playsinline=1`,
   });
   const film = Object.assign(document.createElement("div"), { className: "watch__film" });
   film.append(frame);

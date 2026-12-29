@@ -121,6 +121,6 @@ test("pages carry a strict security policy", async () => {
   await app.site.put("index.html", gzipSync("<p>hi</p>"), { metadata: { type: "text/html; charset=utf-8", hash: "abc" } });
   const answer = await app.get("/");
   assert.equal(await answer.text(), "<p>hi</p>");
-  assert.match(answer.headers.get("content-security-policy"), /script-src 'self'.*frame-src https:\/\/www\.youtube-nocookie\.com;/);
+  assert.match(answer.headers.get("content-security-policy"), /script-src 'self'.*frame-src https:\/\/www\.youtube\.com;/);
   assert.equal((await app.get("/nothing")).status, 404);
 });
