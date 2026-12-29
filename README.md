@@ -19,7 +19,7 @@ A QR sticker for your things, with a reward locked on Stellar for whoever brings
 | An owner paid a finder | [Transaction](https://stellar.expert/explorer/testnet/tx/05eaa9b11822c8b4fbb2ef6d15ea51d1a91f495f2ac7943b1f109532f58fb87b) |
 | An owner never paid, so charity got it | [Transaction](https://stellar.expert/explorer/testnet/tx/c3e89b46128475670b4d4c4f40c2f3a60fa90e1f2a6f22cea28326e279b895e8) |
 | The live code is this code | [Compare the two hashes](https://finda.mobin-api.workers.dev/proof), at the bottom of the page |
-| The whole app works, and the steps below work as written | [Browser tests on the live site](https://github.com/Robotmac01/finda/actions/runs/52502959972) |
+| The whole app works, and the steps below work as written | [Browser tests on the live site](https://github.com/Robotmac01/finda/actions/runs/52507303784) |
 
 ## For judges, three minutes
 
