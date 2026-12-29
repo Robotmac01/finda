@@ -4,7 +4,8 @@ import { action, el, money, show } from "../dom.js";
 import { icon } from "../icons.js";
 import { gift } from "../wallet.js";
 import { frame, row, tile } from "./frame.js";
-import { go, load, session } from "./session.js";
+import { go, last, load, session } from "./session.js";
+import { mark, watch } from "./watch.js";
 
 const round = (name, label, href) => el("a", { class: "dash-act", href }, el("span", {}, icon(name)), label);
 
@@ -12,12 +13,13 @@ export async function home() {
   const [held, things] = await Promise.all([balance(session.me), load()]);
   const found = things.filter(({ state }) => state.latest?.status === "Claimed");
   frame("home");
+  const purse = el("section", { class: "dash-money" },
+    el("p", {}, "Test money"),
+    el("h1", {}, money(held)),
+    held === 0n && action("Add $20", "Adding", async () => { await gift(session.me); await home(); }),
+    el("div", { class: "dash-acts" }, round("plus", "Add thing", "#add"), round("search", "I lost it", "#lost"), round("clock", "Activity", explorer("contract", session.me))));
   show(
-    el("section", { class: "dash-money" },
-      el("p", {}, "Test money"),
-      el("h1", {}, money(held)),
-      held === 0n && action("Add $20", "Adding", async () => { await gift(session.me); await home(); }),
-      el("div", { class: "dash-acts" }, round("plus", "Add thing", "#add"), round("search", "I lost it", "#lost"), round("clock", "Activity", explorer("contract", session.me)))),
+    purse,
     found.map(({ name, sticker, state }) => el("a", { class: "dash-alert", href: `#thing=${sticker.id}` },
       tile(name), el("span", { class: "dash-name" }, el("strong", {}, `${name} was found`), el("small", {}, `Pay ${money(state.latest.reward)} when you have it`)), icon("next"))),
     el("section", { class: "dash-things" },
@@ -25,6 +27,8 @@ export async function home() {
       things.length ? el("ul", { class: "dash-list" }, things.map(row))
         : el("div", { class: "dash-empty" }, el("div", {}, ["keys", "bag", "wallet"].map((name) => el("span", { class: "dash-tile" }, icon(name)))),
           el("p", {}, "Nothing labelled yet."), el("a", { class: "m-btn-2", href: "#add" }, "Add your first thing"))));
+  const marks = (all) => all.map(({ state }) => mark(state)).join();
+  watch(purse, marks(things), async () => marks(await load()), async () => { await home(); last.save(); });
 }
 
 export async function lostPage() {

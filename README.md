@@ -24,7 +24,7 @@ A QR sticker for your things, with a reward locked on Stellar for whoever brings
 1. Open [the site](https://finda.mobin-api.workers.dev) on a phone, press **Make a sticker**, then **Create my account**. Use your fingerprint or screen lock. You get $20 in test money.
 2. Press **Add your first thing**, type a name and press **Make its sticker**. Press **Lock the reward**.
 3. Press **Copy link** under the sticker and open the link in a new tab, or scan it with another phone. You are now the finder. Press **Claim it**.
-4. Go back to the first tab and press **Pay $5**. The finder's tab shows the money.
+4. Go back to the first tab. In a few seconds it says **Someone has it**. Press **Pay $5**. The finder's tab shows the money.
 5. Open [/proof](https://finda.mobin-api.workers.dev/proof) and try to cheat.
 
 ## The problem
@@ -81,7 +81,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Fees paid for everyone | No way to turn the reward into local money |
 | Printing a sticker | One charity, and it is a test account we made |
 | Four live cheat attempts | A false claim locks that reward until its deadline. The owner can lock another for the real finder |
-| Browser test of the whole journey | Losing the phone and the passkey loses the account |
+| Browser tests of the whole journey | Losing the phone and the passkey loses the account |
 
 What can go wrong, and what we checked, is in [SECURITY.md](SECURITY.md).
 
@@ -99,8 +99,9 @@ npm start
 ## Tests
 
 - `cargo test`: 22 tests of the contract. They cover every ending, copied claims, early donations, wrong payees and limits.
-- `npm test`: 36 tests. Transactions built by our server are read back with the official Stellar SDK.
+- `npm test`: 40 tests. Transactions built by our server are read back with the official Stellar SDK.
 - `node e2e/journey.mjs`: plays the owner and the finder in a real browser on the live site.
+- `node e2e/judge.mjs`: follows the judge steps above, word for word, in two tabs.
 
 ## Layout
 
@@ -109,7 +110,7 @@ contracts/finda   the contract and its tests
 api               the server: fees, messages, site
 web               the site and the app, with one file per screen in web/src/app
 scripts           run, deploy and publish
-e2e               the browser test, and the script that filmed the video
+e2e               the browser tests, and the script that filmed the video
 docs              architecture, video, demo script, submission
 ```
 

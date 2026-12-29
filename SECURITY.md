@@ -33,15 +33,15 @@ The contract has no admin and cannot be upgraded. The list of charities is fixed
 
 ## Checks we ran
 
-- 22 contract tests and 30 server and app tests.
-- A browser test of the full journey on the live site, with a virtual fingerprint reader.
+- 22 contract tests and 40 server and app tests.
+- Two browser tests on the live site, with a virtual fingerprint reader. One plays the full journey. The other follows the README's steps for judges, word for word.
 - Four attempts to cheat against the live contract. They can be repeated at `/proof`.
 - A search of the files and the git history for keys.
 
 ## What we did not check
 
 - We did not audit `smart-account-kit` or the OpenZeppelin account contract. The kit's authors say it is not audited.
-- We did not test on many real phones. The browser test uses Chrome.
+- We did not test on many real phones. The browser tests use Chrome.
 - We did not test heavy use.
 
 ## Report a problem

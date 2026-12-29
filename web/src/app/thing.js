@@ -7,6 +7,7 @@ import { approve } from "../wallet.js";
 import { stickerCard } from "./card.js";
 import { frame, notice, tile } from "./frame.js";
 import { session, shelf } from "./session.js";
+import { mark, watch } from "./watch.js";
 import { summary, tone } from "./words.js";
 
 const DOLLAR = 10_000_000n;
@@ -21,12 +22,14 @@ export async function thing(id) {
   const { latest } = state;
   const refresh = () => thing(id);
   const talk = await thread(sticker, "owner");
+  const head = el("section", { class: "dash-head" }, tile(kept.name), el("h1", {}, kept.name), el("span", { class: `ui-tag ui-tag--${tone(state)}` }, summary(state)));
   show(
-    el("section", { class: "dash-head" }, tile(kept.name), el("h1", {}, kept.name), el("span", { class: `ui-tag ui-tag--${tone(state)}` }, summary(state))),
+    head,
     latest?.status === "Claimed" ? claimed(sticker, latest, refresh) : latest?.status === "Open" ? open(sticker, latest, refresh)
       : el("section", { class: "ui-block ui-block--warm" }, el("h2", { class: "m-text-3" }, "Lost it?"), lost(sticker, refresh)),
     talk,
     stickerCard(kept, sticker));
+  watch(head, mark(state), async () => mark(await look(sticker.tag)), refresh);
 }
 
 function lost(sticker, refresh) {

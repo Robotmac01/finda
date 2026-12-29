@@ -21,4 +21,4 @@
 
 **Market fit, 25.** Everyone loses things. The finder needs only a camera and a fingerprint. Test money today. USDC and a way to cash out come next.
 
-**Code quality, 20.** 22 contract tests, 36 server and app tests, and a browser test. Checks run on every push.
+**Code quality, 20.** 22 contract tests, 40 server and app tests, and two browser tests. Checks run on every push.
