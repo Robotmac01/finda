@@ -5,7 +5,7 @@
 A QR sticker for your things, with a reward locked on Stellar for whoever brings them back.
 
 **Live:** https://finda.mobin-api.workers.dev (Stellar testnet, test money, no install)  
-**Video:** [97 seconds on the live site](docs/finda.mp4)  
+**Video:** [110 seconds on the live site](docs/finda.mp4)  
 **Built for:** Stellar Hacks: Full Orbit
 
 ![Five phone screens: the finder meets the talking sticker, the same page in Yorùbá, a sheet of 12 blank stickers, a lost poster, and the dashboard when it was found](docs/screens.jpg)
@@ -19,7 +19,7 @@ A QR sticker for your things, with a reward locked on Stellar for whoever brings
 | An owner paid a finder | [Transaction](https://stellar.expert/explorer/testnet/tx/05eaa9b11822c8b4fbb2ef6d15ea51d1a91f495f2ac7943b1f109532f58fb87b) |
 | An owner never paid, so charity got it | [Transaction](https://stellar.expert/explorer/testnet/tx/c3e89b46128475670b4d4c4f40c2f3a60fa90e1f2a6f22cea28326e279b895e8) |
 | The live code is this code | [Compare the two hashes](https://finda.mobin-api.workers.dev/proof), at the bottom of the page |
-| The whole app works, and the steps below work as written | [Browser tests on the live site](https://github.com/Robotmac01/finda/actions/runs/52507303784) |
+| The whole app works, and the steps below work as written | [Browser tests on the live site](https://github.com/Robotmac01/finda/actions/runs/52518026325) |
 
 ## For judges, three minutes
 

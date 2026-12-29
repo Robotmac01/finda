@@ -11,11 +11,11 @@
 | One command to start | `npm start`, in [How to run](../README.md#how-to-run) |
 | Live link | https://finda.mobin-api.workers.dev |
 | Work done in the event | First commit is on 29 December 2026 |
-| Video, optional | [97 seconds on the live site](finda.mp4) |
+| Video, optional | [110 seconds on the live site](finda.mp4) |
 
 ## Criteria
 
-**Working product, 30.** The full journey runs on the live site: account, sticker, reward, claim, message, payment. [Browser tests play it](https://github.com/Robotmac01/finda/actions/runs/52507303784).
+**Working product, 30.** The full journey runs on the live site: account, sticker, reward, claim, message, payment. [Browser tests play it](https://github.com/Robotmac01/finda/actions/runs/52518026325).
 
 **Innovation, 25.** The sticker is a key that the contract checks. The finder's claim is bound to them and cannot be copied. The owner cannot keep the money by refusing to pay, so refusing gains nothing. A poster proves the reward to anyone without giving away the key to claim it.
 

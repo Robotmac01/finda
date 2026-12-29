@@ -1,6 +1,6 @@
 # Demo script
 
-[finda.mp4](finda.mp4) is a film of the live site, made by [film.mjs](../e2e/film.mjs). The voice and music were added after. Its fingerprint is simulated. It was filmed before the language menu, the sticker sheet and the new logo were added. This is a plan for a version filmed by a person.
+[finda.mp4](finda.mp4) is a film of the live site, made by [film.mjs](../e2e/film.mjs). The voice and music were added after. Its fingerprint is simulated.. This is a plan for a version filmed by a person.
 
 | Time | On screen | Said |
 |---|---|---|
