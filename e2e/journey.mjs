@@ -46,6 +46,7 @@ try {
   });
   await shot(page, "home");
   await step("A sticker is made", async () => {
+    await page.getByRole("link", { name: "Add your first thing" }).click();
     await page.getByLabel("What is it?").fill("Black backpack");
     await page.getByRole("button", { name: "Make its sticker" }).click();
     await page.getByRole("button", { name: "Lock the reward" }).waitFor();
@@ -80,6 +81,9 @@ try {
   await page.goto(item);
   await step("The owner reads the message", () => page.getByText("I am at the bus stop until four").waitFor());
   await shot(page, "claimed");
+  await page.goto(`${SITE}/app`);
+  await step("The dashboard says it was found", () => page.getByText("Black backpack was found").waitFor());
+  await shot(page, "dashboard");
   await page.goto(code);
   await step("The owner pays the finder", async () => {
     await page.getByRole("button", { name: "Pay $5" }).click();

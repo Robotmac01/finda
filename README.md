@@ -21,7 +21,7 @@ A QR sticker for your things, with a reward locked on Stellar for whoever brings
 ## For judges, three minutes
 
 1. Open [/app](https://finda.mobin-api.workers.dev/app) on a phone and press **Create my account**. Use your fingerprint or screen lock. You get $20 in test money.
-2. Type a name for a thing and press **Make its sticker**. Press **Lock the reward**.
+2. Press **Add your first thing**, type a name and press **Make its sticker**. Press **Lock the reward**.
 3. Press **Copy link** under the sticker and open the link in a new tab, or scan it with another phone. You are now the finder. Press **Claim it**.
 4. Go back to the first tab and press **Pay $5**. The finder's tab shows the money.
 5. Open [/proof](https://finda.mobin-api.workers.dev/proof) and try to cheat.

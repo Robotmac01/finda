@@ -1,5 +1,6 @@
 import { balance, connect, explorer, look } from "./chain.js";
 import { action, el, money, plain, short, show, when } from "./dom.js";
+import { icon, kindOf } from "./icons.js";
 import { readMail, writeMail } from "./mail.js";
 import { qr } from "./qr.js";
 import { newSecret, openSticker, fromHex } from "./sticker.js";
@@ -9,6 +10,9 @@ import { approve, create, current, gift, signIn, signOut } from "./wallet.js";
 const DOLLAR = 10_000_000n;
 const DAY = 86_400;
 let me;
+const tabs = document.querySelector("#tabs");
+const brand = document.querySelector(".app-brand");
+const day = (seconds) => new Date(Number(seconds) * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 const shelf = {
   all() { try { return JSON.parse(localStorage.getItem("finda:things")) ?? []; } catch { return []; } },
@@ -20,6 +24,8 @@ const go = (hash) => { if (location.hash === hash || (hash === "#" && !location.
 const PHOTO = "https://images.unsplash.com/photo-1760909148912-1f3f45ab3f5c?w=1200&q=75&auto=format&fit=crop";
 
 function welcome() {
+  document.querySelector("#top").replaceChildren(brand);
+  tabs.hidden = true;
   show(el("section", { class: "ui-hero ui-hero--photo", style: `--photo:url(${PHOTO})` },
     el("h1", { class: "m-text-2" }, "Label it before you lose it."),
     el("p", { class: "m-text-4" }, "No password. Just your fingerprint."),
@@ -33,38 +39,83 @@ function welcome() {
     action("I have an account", "Opening", async () => { me = await signIn("owner"); go("#"); }, "ui-quiet")));
 }
 
+const round = (name, label, href) => el("a", { class: "dash-act", href }, el("span", {}, icon(name)), label);
+const tile = (label) => el("span", { class: "dash-tile" }, icon(kindOf(label)));
+
+/** The bar above and the tabs below. A title means there is a screen to go back from. */
+function frame(tab, title) {
+  const menu = el("details", { class: "app-menu" }, el("summary", { "aria-label": "Account" }, icon("user")),
+    el("div", {},
+      el("p", {}, "Account ", el("strong", {}, short(me))),
+      el("a", { href: "/proof" }, "Proof"),
+      el("a", { href: "/" }, "About Finda"),
+      el("button", { type: "button", onclick: async () => { await signOut("owner"); me = null; go("#"); } }, "Sign out")));
+  document.querySelector("#top").replaceChildren(
+    title ? el("a", { class: "app-back", href: "#", "aria-label": "Back to my things" }, icon("back")) : brand, title && el("p", {}, title) || "", menu);
+  const link = (name, label, href) => el("a", { href, class: name === "plus" ? "app-tabs__add" : "", "aria-current": tab === name && "page", "aria-label": label }, el("span", {}, icon(name)), label);
+  tabs.replaceChildren(link("home", "Home", "#"), link("plus", "Add", "#add"), link("shield", "Proof", "/proof"));
+  tabs.hidden = Boolean(title);
+}
+
+const status = ({ latest }) => ({
+  Open: () => `Lost. ${money(latest.reward)} is waiting`,
+  Claimed: () => `Found. Pay ${money(latest.reward)} by ${day(latest.deadline)}`,
+})[latest?.status]?.() ?? summary({ latest });
+
+const row = ({ name, sticker, state }) => el("li", {}, el("a", { class: "dash-row", href: `#thing=${sticker.id}` },
+  tile(name), el("span", { class: "dash-name" }, el("strong", {}, name), el("small", {}, status(state))),
+  el("i", { class: `dash-dot dash-dot--${tone(state)}` }), icon("next")));
+
+const load = () => Promise.all(shelf.all().map(async (thing) => {
+  const sticker = openSticker(thing.secret);
+  return { ...thing, sticker, state: await look(sticker.tag) };
+}));
+
 async function home() {
-  const things = shelf.all();
-  const [held, states] = await Promise.all([balance(me), Promise.all(things.map(async (thing) => {
-    const sticker = openSticker(thing.secret);
-    return { ...thing, sticker, state: await look(sticker.tag) };
-  }))]);
-  const name = el("input", { class: "m-field__input", id: "name", maxlength: 40, autocomplete: "off", placeholder: "Black backpack" });
+  const [held, things] = await Promise.all([balance(me), load()]);
+  const found = things.filter(({ state }) => state.latest?.status === "Claimed");
+  frame("home");
   show(
-    el("section", { class: "ui-hero" },
-      el("p", { class: "m-text-6" }, "Test money"),
-      el("h1", { class: "m-text-2" }, money(held)),
-      held === 0n && action("Add $20", "Adding", async () => { await gift(me); await home(); })),
-    things.length > 0 && el("section", { class: "ui-block" },
-      el("h2", { class: "m-text-3" }, "My things"),
-      el("ul", { class: "ui-list" }, states.map(({ name: label, sticker, state }) =>
-        el("li", {}, el("a", { class: "ui-row", href: `#thing=${sticker.id}` }, el("span", { class: "m-text-5" }, label), el("span", { class: `ui-tag ui-tag--${tone(state)}` }, summary(state))))))),
-    el("section", { class: "ui-block ui-block--warm" },
-      el("h2", { class: "m-text-3" }, "Add a thing"),
-      el("div", { class: "m-field" }, el("label", { class: "m-field__label", for: "name" }, "What is it?"), name),
-      action("Make its sticker", "Making it", async (say) => {
-        const label = name.value.trim();
-        if (!label) throw new Error("Give it a name.");
-        const { live } = await connect();
-        const sticker = openSticker(newSecret());
-        say("Approve on your phone.");
-        await approve("owner", "register", { tag: sticker.tag, owner: me, proof: sticker.registerProof(live.contract, me) });
-        shelf.add({ secret: sticker.secret, name: label });
-        await writeMail(sticker, { kind: "name", from: "owner", text: label });
-        go(`#thing=${sticker.id}`);
-      }),
-      el("div", { class: "ui-pair" }, el("a", { class: "ui-text", href: explorer("contract", me) }, "My account on Stellar"),
-        el("button", { class: "ui-text", type: "button", onclick: async () => { await signOut("owner"); me = null; route(); } }, "Sign out"))));
+    el("section", { class: "dash-money" },
+      el("p", {}, "Test money"),
+      el("h1", {}, money(held)),
+      held === 0n && action("Add $20", "Adding", async () => { await gift(me); await home(); }),
+      el("div", { class: "dash-acts" }, round("plus", "Add thing", "#add"), round("search", "I lost it", "#lost"), round("clock", "Activity", explorer("contract", me)))),
+    found.map(({ name, sticker, state }) => el("a", { class: "dash-alert", href: `#thing=${sticker.id}` },
+      tile(name), el("span", { class: "dash-name" }, el("strong", {}, `${name} was found`), el("small", {}, `Pay ${money(state.latest.reward)} when you have it`)), icon("next"))),
+    el("section", { class: "dash-things" },
+      el("h2", {}, "My things", things.length > 0 && el("small", {}, String(things.length))),
+      things.length ? el("ul", { class: "dash-list" }, things.map(row))
+        : el("div", { class: "dash-empty" }, el("div", {}, ["keys", "bag", "wallet"].map((name) => el("span", { class: "dash-tile" }, icon(name)))),
+          el("p", {}, "Nothing labelled yet."), el("a", { class: "m-btn-2", href: "#add" }, "Add your first thing"))));
+}
+
+function add() {
+  frame("plus", "Add a thing");
+  const name = el("input", { class: "m-field__input", id: "name", maxlength: 40, autocomplete: "off", placeholder: "Black backpack" });
+  show(el("section", { class: "ui-block" },
+    el("div", { class: "m-field" }, el("label", { class: "m-field__label", for: "name" }, "What is it?"), name),
+    el("div", { class: "dash-chips" }, [["keys", "Keys"], ["wallet", "Wallet"], ["bag", "Bag"], ["phone", "Phone"], ["laptop", "Laptop"]].map(([kind, label]) =>
+      el("button", { type: "button", onclick: () => { name.value = `My ${label.toLowerCase()}`; name.focus(); } }, icon(kind), label))),
+    action("Make its sticker", "Making it", async (say) => {
+      const label = name.value.trim();
+      if (!label) throw new Error("Give it a name.");
+      const { live } = await connect();
+      const sticker = openSticker(newSecret());
+      say("Approve on your phone.");
+      await approve("owner", "register", { tag: sticker.tag, owner: me, proof: sticker.registerProof(live.contract, me) });
+      shelf.add({ secret: sticker.secret, name: label });
+      await writeMail(sticker, { kind: "name", from: "owner", text: label });
+      go(`#thing=${sticker.id}`);
+    })));
+}
+
+async function lostPage() {
+  const things = (await load()).filter(({ state }) => !["Open", "Claimed"].includes(state.latest?.status));
+  if (things.length === 1) return go(`#thing=${things[0].sticker.id}`);
+  frame("home", "What did you lose?");
+  show(el("section", { class: "dash-things" }, things.length ? el("ul", { class: "dash-list" }, things.map(row))
+    : el("div", { class: "dash-empty" }, el("p", {}, "Nothing here to mark as lost."), el("a", { class: "m-btn-2", href: "#add" }, "Add a thing"))));
 }
 
 const tone = (state) => ({ Open: "wait", Claimed: "act" })[state?.latest?.status] ?? "calm";
@@ -72,6 +123,7 @@ const summary = (state) => ({ Open: "Lost", Claimed: "Found", Paid: "Returned", 
 
 async function thing(id) {
   const kept = shelf.all().find(({ secret }) => openSticker(secret)?.id === id);
+  frame("home", kept?.name ?? "My things");
   if (!kept) return notice("Not on this phone.", "Scan the sticker, then tap \"This is mine\".");
   const sticker = openSticker(kept.secret);
   const state = await look(sticker.tag);
@@ -79,7 +131,7 @@ async function thing(id) {
   const refresh = () => thing(id);
   const talk = await thread(sticker, "owner");
   show(
-    el("section", { class: "ui-hero" }, el("h1", { class: "m-text-2" }, kept.name), el("span", { class: `ui-tag ui-tag--${tone(state)}` }, summary(state))),
+    el("section", { class: "dash-head" }, tile(kept.name), el("h1", {}, kept.name), el("span", { class: `ui-tag ui-tag--${tone(state)}` }, summary(state))),
     latest?.status === "Claimed" ? claimed(sticker, latest, refresh) : latest?.status === "Open" ? open(sticker, latest, refresh)
       : el("section", { class: "ui-block ui-block--warm" }, el("h2", { class: "m-text-3" }, "Lost it?"), lost(sticker, refresh)),
     talk,
@@ -92,7 +144,7 @@ async function thing(id) {
       el("p", { class: "m-text-8" }, "Keep a copy in case you lose this phone.")));
 }
 
-const notice = (title, text) => show(el("section", { class: "ui-hero", style: "min-height:100svh" }, el("h1", { class: "m-text-2" }, title), text && el("p", { class: "m-text-4" }, text), el("a", { class: "m-btn", href: "/app" }, "My things")));
+const notice = (title, text) => show(el("section", { class: "ui-hero" }, el("h1", { class: "m-text-2" }, title), text && el("p", { class: "m-text-4" }, text), el("a", { class: "m-btn", href: "/app" }, "My things")));
 
 function lost(sticker, refresh) {
   const choose = (name, title, options, chosen) => el("fieldset", { class: "ui-choice" }, el("legend", { class: "m-field__label" }, title),
@@ -123,13 +175,14 @@ const claimed = (sticker, latest, refresh) => el("section", { class: "ui-block u
 /** The finder's phone shows a code. Scanning it opens this page, and the contract checks the name. */
 async function payPage(text) {
   const [id, number, finder] = text.split(".");
+  frame("home", "Pay the finder");
   const kept = shelf.all().find(({ secret }) => openSticker(secret)?.id === id);
   const state = /^[0-9a-f]{64}$/.test(id) ? await look(fromHex(id)) : null;
   if (!state) return notice("Not a Finda code.");
   if (state.owner !== me) return notice("Not your item.", "Sign in with the account that made its sticker.");
   const { latest } = state;
   if (latest?.status !== "Claimed" || latest.finder !== finder || latest.number !== Number(number)) return notice("Already settled.");
-  show(el("section", { class: "ui-hero", style: "min-height:100svh" },
+  show(el("section", { class: "ui-hero" },
     el("p", { class: "m-text-6" }, kept?.name ?? "Your item"),
     el("h1", { class: "m-text-2" }, `Pay ${money(latest.reward)}?`),
     el("p", { class: "m-text-4" }, `To finder ${short(finder)}. Check that you have it first.`),
@@ -155,12 +208,15 @@ async function route() {
     if (!me) return welcome();
     const [name, value] = location.hash.slice(1).split("=");
     if (name === "thing") await thing(value);
+    else if (name === "add") add();
+    else if (name === "lost") await lostPage();
     else if (name === "pay") await payPage(value);
     else if (name === "restore") await restore(value);
     else await home();
+    scrollTo(0, 0);
   } catch (error) {
     console.error(error);
-    show(el("section", { class: "ui-hero", style: "min-height:100svh" }, el("h1", { class: "m-text-2" }, "That did not load."), el("p", { class: "m-text-4" }, plain(error)), action("Try again", "Loading", route)));
+    show(el("section", { class: "ui-hero" }, el("h1", { class: "m-text-2" }, "That did not load."), el("p", { class: "m-text-4" }, plain(error)), action("Try again", "Loading", route)));
   }
 }
 addEventListener("hashchange", route);
