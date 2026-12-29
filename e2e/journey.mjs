@@ -93,8 +93,12 @@ try {
   await step("Four attempts to cheat are refused", async () => {
     const buttons = page.getByRole("button", { name: "Try it" });
     await buttons.first().waitFor();
-    for (const button of await buttons.all()) await button.click();
-    await page.waitForFunction(() => document.querySelectorAll(".ui-answer--good").length === 4, undefined, { timeout: SLOW });
+    if (await buttons.count() !== 4) throw new Error("Expected four attempts");
+    // One at a time, as a person would: each answer moves the buttons below it.
+    for (let done = 1; done <= 4; done++) {
+      await buttons.nth(done - 1).click();
+      await page.waitForFunction((n) => document.querySelectorAll(".ui-answer--good").length === n, done, { timeout: SLOW });
+    }
   });
   await shot(page, "proof");
   if (problems.length) throw new Error(`Errors on the page: ${problems.join("; ")}`);
