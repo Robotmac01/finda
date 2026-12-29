@@ -15,7 +15,7 @@
 
 ## Criteria
 
-**Working product, 30.** The full journey runs on the live site: account, sticker, reward, claim, message, payment. [Browser tests play it](https://github.com/Robotmac01/finda/actions/runs/52488197727).
+**Working product, 30.** The full journey runs on the live site: account, sticker, reward, claim, message, payment. [Browser tests play it](https://github.com/Robotmac01/finda/actions/runs/52493857331).
 
 **Innovation, 25.** The sticker is a key that the contract checks. The finder's claim is bound to them and cannot be copied. The owner cannot keep the money by refusing to pay, so refusing gains nothing. A poster proves the reward to anyone without giving away the key to claim it.
 
