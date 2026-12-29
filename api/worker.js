@@ -97,7 +97,8 @@ async function message(env, tag, { box, proof }) {
 async function page(request, env, url) {
   const name = PAGES[url.pathname.replace(/(.)\/$/, "$1")] ?? url.pathname.slice(1);
   const asset = name.startsWith("a/");
-  let found = await env.SITE.getWithMetadata(name, { type: "stream", cacheTtl: asset ? 86400 : 60 });
+  // The store also remembers misses for this long, so keep it short. Browsers keep assets for good.
+  let found = await env.SITE.getWithMetadata(name, { type: "stream", cacheTtl: 60 });
   let status = 200;
   if (!found.value) {
     if (asset) return refuse("Not found", 404);

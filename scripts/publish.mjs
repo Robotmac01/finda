@@ -21,8 +21,8 @@ if (process.argv.includes("--deployment")) {
   await put("deployment.json", "application/json", readFileSync("deployment.json"));
 } else {
   // Pages go last, so they never point at something that is not there yet.
+  // Never ask for a file before sending it: the site's store remembers "not found".
   for (const [name, type] of Object.entries(files).sort(([a], [b]) => b.startsWith("a/") - a.startsWith("a/"))) {
-    if (name.startsWith("a/") && (await fetch(`${SITE}/${name}`, { method: "HEAD" })).ok) { console.log(`Already there: ${name}`); continue; }
     await put(name, type, gzipSync(readFileSync(`web/dist/${name}`), { level: 9 }));
   }
 }
