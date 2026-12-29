@@ -11,7 +11,7 @@
 | One command to start | `npm start`, in [How to run](../README.md#how-to-run) |
 | Live link | https://finda.mobin-api.workers.dev |
 | Work done in the event | First commit is on 29 December 2026 |
-| Video, optional | [110 seconds on the live site](finda.mp4) |
+| Video, optional | [110 seconds on YouTube](https://youtu.be/Bj9R1ngrx2A), and [the file](finda.mp4) |
 
 ## Criteria
 

@@ -5,7 +5,7 @@
 A QR sticker for your things, with a reward locked on Stellar for whoever brings them back.
 
 **Live:** https://finda.mobin-api.workers.dev (Stellar testnet, test money, no install)  
-**Video:** [110 seconds on the live site](docs/finda.mp4)  
+**Video:** [110 seconds on YouTube](https://youtu.be/Bj9R1ngrx2A)  
 **Built for:** Stellar Hacks: Full Orbit
 
 ![Five phone screens: the finder meets the talking sticker, the same page in Yorùbá, a sheet of 12 blank stickers, a lost poster, and the dashboard when it was found](docs/screens.jpg)

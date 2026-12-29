@@ -465,6 +465,20 @@
   }
 }
 </style>
+<style data-8b-part="section:watch">
+@layer sections {
+  #watch { position: relative; isolation: isolate; color: var(--color-2); padding-block: var(--space-2); }
+  #watch > :not(.watch__sheet) { position: relative; z-index: 1; }
+  #watch .watch__head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 1.5rem 4rem; align-items: end; }
+  #watch .watch__film { position: relative; display: block; max-width: calc((100svh - 9rem) * 16 / 9); margin: clamp(2.5rem, 5vw, 4rem) auto 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-2); background: var(--color-2); }
+  #watch .watch__film :is(img, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  #watch .watch__play { position: absolute; top: 50%; left: 33%; display: grid; place-items: center; width: clamp(4rem, 9vw, 7rem); aspect-ratio: 1; border-radius: 50%; background: var(--color-4); color: var(--color-1); translate: -50% -50%; transition: scale 0.3s; }
+  #watch .watch__play svg { width: 42%; fill: currentColor; translate: 6% 0; }
+  #watch .watch__film:hover .watch__play { scale: 1.06; }
+  #watch .watch__note { margin-top: 1.25rem; text-align: center; }
+  @media (max-width: 47.99rem) { #watch .watch__head { grid-template-columns: 1fr; } }
+}
+</style>
 <style data-8b-part="section:faq">
 @layer sections {
   #faq { position: relative; isolation: isolate; color: var(--color-1); padding-block: var(--space-2); }
@@ -869,7 +883,7 @@
         </ul>
         <div class="hero__actions">
           <a class="m-btn" href="/app"><span class="m-btn__label">Make a sticker</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a>
-          <a class="m-link m-text-6" href="#listen">See how it works</a>
+          <a class="m-link m-text-6" href="#watch">Watch it work</a>
         </div>
       </div>
     </div>
@@ -1110,6 +1124,22 @@
   </div>
 </section>
 
+<!-- watch: the film, which loads from YouTube only after a press -->
+<section class="watch on-dark" id="watch" data-8b-section="watch" aria-labelledby="watch-title">
+  <div class="watch__sheet m-band-4" aria-hidden="true"></div>
+  <div class="watch__inner l-wrap">
+    <div class="watch__head">
+      <h2 class="m-text-3" id="watch-title" data-8b-motion="captionIn" data-8b-split="lines">Watch it work.</h2>
+      <p class="m-text-4">From lost to paid in 110 seconds.</p>
+    </div>
+    <a class="watch__film" href="https://youtu.be/Bj9R1ngrx2A" target="_blank" rel="noopener" data-film="Bj9R1ngrx2A" aria-label="Play the film about Finda">
+      <img src="/a/{{film}}" alt="" width="1280" height="720" loading="lazy">
+      <span class="watch__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></span>
+    </a>
+    <p class="watch__note m-text-8"><a class="m-link" href="https://youtu.be/Bj9R1ngrx2A" target="_blank" rel="noopener">Open it on YouTube</a></p>
+  </div>
+</section>
+
 <!-- faq: questions and answers (native <details>) -->
 <section class="faq" id="faq" data-8b-section="faq" aria-labelledby="faq-title">
   <div class="faq__sheet m-band" aria-hidden="true"></div>
@@ -1208,5 +1238,6 @@
 
 <script src="/a/{{nav}}"></script>
 <script src="/a/{{linea}}"></script>
+<script src="/a/{{watch}}"></script>
 </body>
 </html>

@@ -51,7 +51,7 @@ for (const file of bundle.outputFiles) {
 const nav = asset("nav.js", JS, src("nav.js"));
 const early = asset("early.js", JS, src("early.js"));
 const gate = asset("gate.js", JS, src("gate.js"));
-files.set("index.html", { type: HTML, content: fill(landing, { icon192, icon512, font, icon, nav, gate, linea: asset("linea.js", JS, src("linea.js")) }) });
+files.set("index.html", { type: HTML, content: fill(landing, { icon192, icon512, font, icon, nav, gate, linea: asset("linea.js", JS, src("linea.js")), watch: asset("watch.js", JS, src("watch.js")), film: asset("film.webp", "image/webp", readFileSync("web/src/watch.webp")) }) });
 // The app has its own menu, in the landing page's design. The footer is for pages, not for the app.
 const cut = (from, to) => landing.slice(landing.indexOf(from), landing.indexOf(to) + to.length);
 const links = [["/app", "My things"], ["/proof", "Proof"], ["/", "About Finda"]].map(([to, name]) => `<li><a class="m-link-2" href="${to}">${name}</a></li>`).join("");
