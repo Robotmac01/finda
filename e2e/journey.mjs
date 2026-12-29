@@ -42,19 +42,19 @@ try {
   await shot(page, "welcome");
   await step("A fingerprint makes an account with $20", async () => {
     await page.getByRole("button", { name: "Create my account" }).click();
-    await page.getByText("$20", { exact: true }).waitFor();
+    await page.getByRole("heading", { name: "$20" }).waitFor();
   });
   await shot(page, "home");
   await step("A sticker is made", async () => {
     await page.getByLabel("What is it?").fill("Black backpack");
     await page.getByRole("button", { name: "Make its sticker" }).click();
-    await page.getByRole("button", { name: "I lost it. Lock the reward" }).waitFor();
+    await page.getByRole("button", { name: "Lock the reward" }).waitFor();
   });
   await shot(page, "sticker");
   await step("A reward is locked", async () => {
     await page.getByText("1 minute", { exact: true }).click();
-    await page.getByRole("button", { name: "I lost it. Lock the reward" }).click();
-    await page.getByText("$5 is waiting for a finder").waitFor();
+    await page.getByRole("button", { name: "Lock the reward" }).click();
+    await page.getByText("$5 is waiting.").waitFor();
   });
   await shot(page, "lost");
 
@@ -62,21 +62,21 @@ try {
   const item = page.url();
   await page.goto(`${SITE}/t#${secret}`);
   await step("The finder sees the item and its reward", async () => {
-    await page.getByText("You found: Black backpack").waitFor();
-    await page.getByRole("heading", { name: "$5" }).waitFor();
+    await page.getByText("Black backpack").waitFor();
+    await page.getByRole("heading", { name: "$5 to bring it back." }).waitFor();
   });
   await shot(page, "found");
   await step("The finder claims it", async () => {
-    await page.getByRole("button", { name: "Claim the reward" }).click();
-    await page.getByText("$5 is reserved for you").waitFor();
+    await page.getByRole("button", { name: "Claim it" }).click();
+    await page.getByText("$5 is yours when you meet.").waitFor();
   });
   await step("The finder writes to the owner", async () => {
-    await page.getByLabel("Write to the owner").fill("I have your bag. I am at the bus stop until four.");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByLabel("To the owner").fill("I have your bag. I am at the bus stop until four.");
+    await page.getByRole("button", { name: "Send" }).click();
     await page.locator(".ui-thread").getByText("I am at the bus stop until four").waitFor();
   });
   await shot(page, "reserved");
-  const code = await page.getByRole("link", { name: "Open the owner's side" }).getAttribute("href");
+  const code = await page.getByRole("link", { name: "Owner is on this phone" }).getAttribute("href");
   await page.goto(item);
   await step("The owner reads the message", () => page.getByText("I am at the bus stop until four").waitFor());
   await shot(page, "claimed");
@@ -87,7 +87,7 @@ try {
   });
   await shot(page, "returned");
   await page.goto(`${SITE}/t#${secret}`);
-  await step("The finder has the money", () => page.getByText("$5 is yours").waitFor());
+  await step("The finder has the money", () => page.getByText("$5 is yours.").waitFor());
   await shot(page, "paid");
   await page.goto(`${SITE}/proof`);
   await step("Four attempts to cheat are refused", async () => {

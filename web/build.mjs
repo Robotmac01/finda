@@ -27,7 +27,7 @@ const part = (name) => {
   return found[1];
 };
 const face = `@font-face { font-family: "Host Grotesk"; src: url(/a/${font}) format("woff2"); font-weight: 300 800; font-display: swap; }`;
-const css = asset("app.css", CSS, [face, ...["layers", "tokens", "base", "system"].map(part), src("ui.css")].join("\n"));
+const css = asset("app.css", CSS, [face, ...["layers", "tokens", "base", "system", "layout", "section:nav", "section:footer"].map(part), src("ui.css")].join("\n"));
 
 const bundle = await build({
   entryPoints: ["app", "found", "proof"].map((name) => `web/src/${name}.js`), outdir: "web/dist/a", entryNames: "[name].[hash]", chunkNames: "shared.[hash]",
@@ -40,11 +40,17 @@ for (const file of bundle.outputFiles) {
   scripts[name.split(".")[0]] = name;
 }
 
-files.set("index.html", { type: HTML, content: fill(landing, { font, icon, linea: asset("linea.js", JS, src("linea.js")) }) });
-const page = (file, values) => files.set(file, { type: HTML, content: fill(src("shell.html"), { font, icon, css, robots: "index", ...values }) });
-page("app.html", { title: "My things: Finda", description: "Make stickers for your things, and lock a reward when one goes missing.", script: scripts.app, link: "/proof", label: "Proof", loading: "Opening your things." });
-page("sticker.html", { title: "You found something: Finda", description: "Return a lost item and collect its reward.", robots: "noindex", script: scripts.found, link: "/app", label: "My things", loading: "Looking up this sticker on Stellar." });
-page("proof.html", { title: "Try to cheat it: Finda", description: "Test Finda's contract yourself on Stellar testnet. No account needed.", script: scripts.proof, link: "/app", label: "Make a sticker", loading: "Reading the contract on Stellar." });
+const nav = asset("nav.js", JS, src("nav.js"));
+files.set("index.html", { type: HTML, content: fill(landing, { font, icon, nav, gate: asset("gate.js", JS, src("gate.js")), linea: asset("linea.js", JS, src("linea.js")) }) });
+// The app has its own menu, in the landing page's design. The footer is shared.
+const cut = (from, to) => landing.slice(landing.indexOf(from), landing.indexOf(to) + to.length);
+const links = [["/app", "My things"], ["/proof", "Proof"], ["/", "About Finda"]].map(([to, name]) => `<li><a class="m-link-2" href="${to}">${name}</a></li>`).join("");
+const header = cut("<header", "</header>").replace(/(<ul class="(?:nav|menu)__links[^>]*>)[\s\S]*?<\/ul>/g, `$1${links}</ul>`).replaceAll('href="#hero"', 'href="/"').replace("Finda, back to top", "Finda, home");
+const footer = cut("<footer", "</footer>").replace('href="#hero">Back to the top', 'href="#view">Back to the top').replaceAll(/href="#(?!view)/g, 'href="/#');
+const page = (file, values) => files.set(file, { type: HTML, content: fill(src("shell.html"), { font, icon, css, nav, header, footer, robots: "index", ...values }) });
+page("app.html", { title: "My things: Finda", description: "Stickers and rewards for your things.", script: scripts.app });
+page("sticker.html", { title: "You found something: Finda", description: "Return it and get the reward.", robots: "noindex", script: scripts.found });
+page("proof.html", { title: "Try to cheat it: Finda", description: "Test Finda's contract on Stellar testnet.", script: scripts.proof });
 files.set("404.html", { type: HTML, content: fill(src("404.html"), { css }) });
 
 rmSync("web/dist", { recursive: true, force: true });

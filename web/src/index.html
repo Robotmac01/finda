@@ -2,8 +2,7 @@
 <!--
   Free website template by 8B: https://8b.com/templates/linea/
   Source: https://github.com/8bsite/app-landing-page-template
-  Copyright (c) 2026 8B (https://8b.com/). MIT License: free for any use; the only condition is to keep this notice.
-  Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
+  MIT License (code) https://8b.com/ · Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
   One HTML file, no build step. Notes for people and AI agents: README.md and AGENTS.md.
   Scroll motion: CSS scroll-driven animations and an inline script, no libraries. A GSAP build of this page: index.gsap.html.
 -->
@@ -11,12 +10,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Finda: a reward locked for whoever returns your lost things</title>
-<meta name="description" content="Put a Finda sticker on anything you would hate to lose. If it goes missing, lock a reward that the finder can check. Built on Stellar testnet.">
+<title>Finda: lost things find their way home</title>
+<meta name="description" content="A sticker for your things. A locked reward for whoever returns them.">
 <meta name="generator" content="8B Templates">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Finda: a reward locked for whoever returns your lost things">
-<meta property="og:description" content="Put a Finda sticker on anything you would hate to lose. If it goes missing, lock a reward that the finder can check. Built on Stellar testnet.">
+<meta property="og:title" content="Finda: lost things find their way home">
+<meta property="og:description" content="A sticker for your things. A locked reward for whoever returns them.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="{{icon}}">
 <link rel="preload" href="/a/{{font}}" as="font" type="font/woff2" crossorigin>
@@ -85,11 +84,6 @@
   .skip-link:focus-visible { translate: 0 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 }
-</style>
-<style data-8b-part="8b-style">
-@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
-@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
 </style>
 <style data-8b-part="system">
 @layer atoms {
@@ -181,10 +175,6 @@
     #nav .nav__toggle { display: inline-grid; }
   }
 }
-@layer sections {
-#nav #menu[popover]:not(:popover-open) { display: none; }
-}
-@layer base { #nav :where(#menu[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
 </style>
 <style data-8b-part="section:hero">
 @layer sections {
@@ -217,10 +207,15 @@
   #hero .hero__tick { fill: none; stroke: var(--color-7); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #hero .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 0.5rem; }
   @media (prefers-reduced-motion: no-preference) {
-    #hero .hero__arc { stroke-dasharray: 1; }
+    #hero .hero__intro { animation: hero-rise 1s cubic-bezier(0.16, 0.84, 0.3, 1) backwards; }
+    #hero .hero__media img { animation: hero-settle 1.2s cubic-bezier(0.16, 0.84, 0.3, 1) backwards; }
+    #hero .hero__arc { stroke-dasharray: 1; animation: hero-draw 1.2s cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+    #hero .hero__flow { animation: hero-flow 7s linear infinite; }
+    #hero .hero__chip { animation: hero-ride var(--hero-ride, 10s) ease-in-out infinite alternate; }
     #hero .hero__chip--1 { --hero-from: 72%; --hero-to: 77%; --hero-ride: 8s; }
-    #hero .hero__chip--2 { --hero-from: 81%; --hero-to: 85%; --hero-ride: 11s; }
-    #hero .hero__chip--3 { --hero-from: 77%; --hero-to: 81%; --hero-ride: 10s; }
+    #hero .hero__chip--2 { --hero-from: 81%; --hero-to: 85%; --hero-ride: 11s; animation-delay: -3s; }
+    #hero .hero__chip--3 { --hero-from: 77%; --hero-to: 81%; --hero-ride: 10s; animation-delay: -4s; }
+    #hero.is-paused .hero__flow, #hero.is-paused .hero__chip { animation-play-state: paused; }
   }
   @media (min-width: 90rem) { #hero .hero__chip--2 { display: block; } }
   @keyframes hero-rise { from { translate: 0 1.75rem; } }
@@ -409,9 +404,6 @@
     #rooms .rooms__place, #rooms .rooms__place:last-child { aspect-ratio: 4 / 3.6; }
   }
 }
-@layer sections {
-#rooms .rooms__track > * { --i: calc(sibling-index() - 2); --n: calc(sibling-count() - 1); }
-}
 </style>
 <style data-8b-part="section:voices">
 @layer sections {
@@ -561,314 +553,284 @@
   }
 }
 </style>
-<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
+<style data-8b-part="motion">
+@property --motion-ink { syntax: '<number>'; inherits: false; initial-value: 1; }
 @layer scenes {
-html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1%, 0.3201 5.6%, 0.3864 7.1%, 0.4501 8.7%, 0.5071 10.3%, 0.5612 12%, 0.6122 13.8%, 0.6574 15.6%, 0.7016 17.6%, 0.7404 19.6%, 0.776 21.7%, 0.8084 23.9%, 0.8376 26.2%, 0.8648 28.7%, 0.8861 31%, 0.9058 33.5%, 0.9231 36.1%, 0.9385 38.9%, 0.9516 41.8%, 0.9629 44.9%, 0.9723 48.2%, 0.98 51.7%, 0.9903 59%, 0.9964 68%, 0.9991 79.6%, 1); }
-[data-8b-motion~="captionIn"] .line__in { animation-name: motion-captionin-line-in-translate; animation-duration: 1s; animation-delay: calc(0s + 0.09s * var(--i)); animation-timing-function: var(--ease-expo-out); animation-fill-mode: both; animation-play-state: paused; transform: none; }
-[data-8b-motion~="captionIn"].is-in .line__in { animation-play-state: running; }
-@keyframes motion-captionin-line-in-translate { 0% { translate: 0px calc(108% + 0.1296em); } 100% { translate: 0px 0px; } }
-[data-8b-motion~="readAlong"] { view-timeline: --motion-read block; }
-[data-8b-motion~="readAlong"] .w { --motion-read-t: calc(0.12 * (var(--n) - 1) + 0.6); --motion-read-a: calc(0.12 * var(--i) / var(--motion-read-t)); --motion-read-b: calc((0.12 * var(--i) + 0.6) / var(--motion-read-t)); animation-name: motion-readalong; animation-timeline: --motion-read; animation-range: cover calc(12vh + (100% - 72vh) * var(--motion-read-a)) cover calc(12vh + (100% - 72vh) * var(--motion-read-b)); animation-timing-function: linear; animation-fill-mode: both; }
-@keyframes motion-readalong { 0% { color: color-mix(in srgb, currentColor 22%, transparent); } 100% { color: currentColor; } }
-[data-8b-motion~="bandRise"] { --motion-band-side: 4%; animation-name: motion-bandrise; animation-timeline: view(); animation-range: cover 0% cover 75vh; animation-timing-function: linear; animation-fill-mode: both; }
-@media (max-width: 47.99rem) { [data-8b-motion~="bandRise"] { --motion-band-side: 2.5%; } }
-@keyframes motion-bandrise { 0% { clip-path: inset(0% var(--motion-band-side) 0% var(--motion-band-side) round calc(var(--radius-1) * 2.6) calc(var(--radius-1) * 2.6) 0px 0px); } 100% { clip-path: inset(0% 0% 0% 0% round var(--radius-1) var(--radius-1) 0px 0px); } }
+[data-8b-live] { --ease-expo-out: linear(0, 0.1587, 0.2915, 0.403, 0.4969, 0.576, 0.6429, 0.6996, 0.7476, 0.7883, 0.8229, 0.8523, 0.8772, 0.8983, 0.9162, 0.9312, 0.9438, 0.9544, 0.9632, 0.9705, 0.9766, 0.9815, 0.9855, 0.9887, 0.9913, 0.9933, 0.9949, 0.9962, 0.9971, 0.9979, 0.9984, 0.9989, 0.9992, 0.9994, 0.9996, 0.9997, 0.9998, 0.9999, 0.9999, 1, 1); }
+[data-8b-live] [data-8b-motion~="captionIn"] .line__in { animation-name: motion-captionin-line-in-translate; animation-duration: 1s; animation-delay: calc(0s + 0.09s * var(--i)); animation-timing-function: var(--ease-expo-out); animation-fill-mode: both; animation-play-state: paused; transform: none; }
+[data-8b-live] [data-8b-motion~="captionIn"].is-in .line__in { animation-play-state: running; }
+@keyframes motion-captionin-line-in-translate { 0% { translate: 0px 108%; } 100% { translate: 0px 0px; } }
+[data-8b-live] [data-8b-motion~="readAlong"] { view-timeline: --motion-read block; }
+[data-8b-live] [data-8b-motion~="readAlong"] .w { color: color-mix(in srgb, currentColor calc(var(--motion-ink) * 100%), transparent); animation-name: motion-read-along; animation-timeline: --motion-read; animation-timing-function: linear; animation-fill-mode: both; animation-range: cover calc(12vh + (100% - 72vh) * var(--i) * 0.12 / (0.48 + 0.12 * var(--n))) cover calc(12vh + (100% - 72vh) * (var(--i) * 0.12 + 0.6) / (0.48 + 0.12 * var(--n))); }
+@keyframes motion-read-along { 0% { --motion-ink: 0.22; } 100% { --motion-ink: 1; } }
+[data-8b-live] [data-8b-motion~="bandRise"] { --motion-band-side: 4%; animation-name: motion-band-rise; animation-timeline: view(block); animation-range: cover 0% cover 75vh; animation-timing-function: linear; animation-fill-mode: both; }
+@media (max-width: 47.99rem) {
+  [data-8b-live] [data-8b-motion~="bandRise"] { --motion-band-side: 2.5%; }
 }
+@keyframes motion-band-rise { 0% { clip-path: inset(0% var(--motion-band-side) 0% var(--motion-band-side) round round(calc(var(--radius-1) * 2.6), 1px) round(calc(var(--radius-1) * 2.6), 1px) 0px 0px); } 100% { clip-path: inset(0% 0% 0% 0% round var(--radius-1) var(--radius-1) 0px 0px); } }
 }
 </style>
-<style data-8b-part="scene:hero" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
-@layer sections {
-    #hero .hero__intro { animation: hero-rise 1s cubic-bezier(0.16, 0.84, 0.3, 1) backwards; }
-    #hero .hero__media img { animation: hero-settle 1.2s cubic-bezier(0.16, 0.84, 0.3, 1) backwards; }
-    #hero .hero__arc { animation: hero-draw 1.2s cubic-bezier(0.5, 0, 0.2, 1) backwards; }
-    #hero .hero__flow { animation: hero-flow 7s linear infinite; }
-    #hero .hero__chip { animation: hero-ride var(--hero-ride, 10s) ease-in-out infinite alternate; }
-    #hero .hero__chip--2 { animation-delay: -3s; }
-    #hero .hero__chip--3 { animation-delay: -4s; }
-}
+<style data-8b-part="scene:hero">
 @layer scenes {
-#hero { view-timeline: --hero-t1 block; view-timeline-inset: 0; }
-#hero .hero__media, #hero .hero__copy, #hero .hero__talk { animation-timeline: --hero-t1; animation-range: cover calc(100% - 100vh) cover calc(100% - 20vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
-#hero .hero__media { animation-name: hero-div-hero-media-scale; }
+[data-8b-live] #hero { view-timeline: --hero-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #hero .hero__media, [data-8b-live] #hero .hero__copy, [data-8b-live] #hero .hero__talk { animation-timeline: --hero-t1; animation-range: cover calc(100% - 100vh) cover calc(100% - 20vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+[data-8b-live] #hero .hero__media { animation-name: hero-div-hero-media-scale; }
 @keyframes hero-div-hero-media-scale { 0% { scale: 1; } 100% { scale: 1.1; } }
 @keyframes hero-div-hero-copy-translate-d { 0% { translate: 0px 0px; } 100% { translate: 0px -26%; } }
 @keyframes hero-div-hero-copy-translate-m { 0% { translate: 0px 0px; } 100% { translate: 0px -16%; } }
 @keyframes hero-div-hero-talk-translate-d { 0% { translate: 0px 0px; } 100% { translate: 0px -14%; } }
 @keyframes hero-div-hero-talk-translate-m { 0% { translate: 0px 0px; } 100% { translate: 0px -10%; } }
-@media (min-width: 761px) {
-  #hero .hero__media { transform-origin: 100% 30%; }
-  #hero .hero__copy { animation-name: hero-div-hero-copy-translate-d; }
-  #hero .hero__talk { animation-name: hero-div-hero-talk-translate-d; }
+@media (min-width: 48rem) {
+  [data-8b-live] #hero .hero__media { transform-origin: 100% 30%; }
+  [data-8b-live] #hero .hero__copy { animation-name: hero-div-hero-copy-translate-d; }
+  [data-8b-live] #hero .hero__talk { animation-name: hero-div-hero-talk-translate-d; }
 }
-@media (max-width: 760px) {
-  #hero .hero__media { transform-origin: 62% 30%; }
-  #hero .hero__copy { animation-name: hero-div-hero-copy-translate-m; }
-  #hero .hero__talk { animation-name: hero-div-hero-talk-translate-m; }
-}
+@media (max-width: 47.99rem) {
+  [data-8b-live] #hero .hero__media { transform-origin: 62% 30%; }
+  [data-8b-live] #hero .hero__copy { animation-name: hero-div-hero-copy-translate-m; }
+  [data-8b-live] #hero .hero__talk { animation-name: hero-div-hero-talk-translate-m; }
 }
 }
 </style>
-<style data-8b-part="scene:listen" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
+<style data-8b-part="scene:listen">
+@property --listen-p { syntax: '<number>'; inherits: true; initial-value: 0; }
 @layer scenes {
-    #listen .listen__hold { height: 250vh; }
-    #listen .listen__stage { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100vh; padding-block: 5.5rem 2rem; }
-}
-@layer scenes {
-#listen { view-timeline: --listen-t1 block; view-timeline-inset: 0; }
-#listen .listen__hold { view-timeline: --listen-t2 block; view-timeline-inset: 0; }
-#listen .listen__sheet { animation-timeline: --listen-t1; animation-range: cover 0% cover 80vh; animation-timing-function: linear; animation-fill-mode: both; }
-#listen-title { animation-timeline: --listen-t1; animation-range: cover 0% cover 80vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
-#listen .listen__panel--voice, #listen .listen__panel--read { animation-timeline: --listen-t2; animation-range: cover 0% cover 100vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+[data-8b-live] #listen { view-timeline: --listen-t1 block; view-timeline-inset: 0; }
+/* The stage: a tall hold with a sticky screen; --listen-p runs 0 → 1 while the stage is stuck (hold top at the top to its bottom at the bottom). */
+[data-8b-live] #listen .listen__hold { height: 250vh; view-timeline: --listen-hold block; view-timeline-inset: 0; animation-name: listen-p; animation-timeline: --listen-hold; animation-range: cover 100vh cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; }
+[data-8b-live] #listen .listen__stage { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100vh; padding-block: 5.5rem 2rem; }
+@keyframes listen-p { 0% { --listen-p: 0; } 100% { --listen-p: 1; } }
+/* Entry: the sheet widens and the heading arrives, from the section's top at the bottom of the view to 20%. */
+[data-8b-live] #listen .listen__sheet, [data-8b-live] #listen-title { animation-timeline: --listen-t1; animation-range: cover 0% cover 80vh; animation-timing-function: linear; animation-fill-mode: both; }
 @keyframes listen-div-listen-sheet-clippath-d { 0% { clip-path: inset(0% 4% round 146px 146px 0px 0px); } 99.998% { clip-path: inset(0% 0.0008% round 56.018px 56.018px 0px 0px); } 100% { clip-path: inset(0% round 56px 56px 0px 0px); } }
 @keyframes listen-div-listen-sheet-clippath-m { 0% { clip-path: inset(0% 2.5% round 146px 146px 0px 0px); } 99.998% { clip-path: inset(0% 0.0005% round 56.018px 56.018px 0px 0px); } 100% { clip-path: inset(0% round 56px 56px 0px 0px); } }
 @keyframes listen-listen-title-translate-d { 0% { translate: 0px 22vh; } 100% { translate: 0px 0px; } }
 @keyframes listen-listen-title-translate-m { 0% { translate: 22vw 0px; } 100% { translate: 0px 0px; } }
-@keyframes listen-div-listen-panel-translate-d { 0% { translate: -8vw 0px; } 100% { translate: 0px 0px; } }
-@keyframes listen-div-listen-panel-translate-m { 0% { translate: -7.743% 0px; } 100% { translate: 0px 0px; } }
-@keyframes listen-div-listen-panel-translate-2-d { 0% { translate: 8vw 0px; } 100% { translate: 0px 0px; } }
-@keyframes listen-div-listen-panel-translate-2-m { 0% { translate: 7.743% 0px; } 100% { translate: 0px 0px; } }
-@media (min-width: 761px) {
-  #listen .listen__sheet { animation-name: listen-div-listen-sheet-clippath-d; }
-  #listen-title { animation-name: listen-listen-title-translate-d; }
-  #listen .listen__panel--voice { animation-name: listen-div-listen-panel-translate-d; }
-  #listen .listen__panel--read { animation-name: listen-div-listen-panel-translate-2-d; }
+/* Join: the panels slide together while the hold rises into the view. */
+[data-8b-live] #listen .listen__panel--voice, [data-8b-live] #listen .listen__panel--read { animation-timeline: --listen-hold; animation-range: cover 0% cover 100vh; animation-timing-function: linear; animation-fill-mode: both; }
+[data-8b-live] #listen .listen__panel--voice { --listen-join: -8vw; }
+[data-8b-live] #listen .listen__panel--read { --listen-join: 8vw; }
+@keyframes listen-join { 0% { translate: var(--listen-join) 0px; } 100% { translate: 0px 0px; } }
+/* Crossing: row i and its bar copy move together from the measured shift (--listen-dx / --listen-dy, the scene script) to rest, at 0.8 i of a timeline of 0.8 (n − 1) + 1.35. */
+[data-8b-live] #listen .listen__track > .listen__row { animation-name: listen-cross; animation-timeline: --listen-hold; animation-timing-function: linear(0, 0.0013, 0.005, 0.0112, 0.02, 0.0313, 0.045, 0.0612, 0.08, 0.1013, 0.125, 0.1512, 0.18, 0.2112, 0.245, 0.2813, 0.32, 0.3613, 0.405, 0.4512, 0.5, 0.5487, 0.595, 0.6388, 0.68, 0.7188, 0.755, 0.7887, 0.82, 0.8488, 0.875, 0.8988, 0.92, 0.9387, 0.955, 0.9688, 0.98, 0.9888, 0.995, 0.9988, 1); animation-fill-mode: both; animation-range: cover calc(100vh + (100% - 200vh) * 0.8 * var(--i) / (0.55 + 0.8 * var(--n))) cover calc(100vh + (100% - 200vh) * (0.8 * var(--i) + 1) / (0.55 + 0.8 * var(--n))); }
+@keyframes listen-cross { 0% { translate: var(--listen-dx, 0px) var(--listen-dy, 0px); } 100% { translate: 0px 0px; } }
+/* The voice waveform swells with the crossing: bar k scales to 1 − sin(πp) · 0.7 · (1 − |sin(0.45k + 18p)|). */
+[data-8b-live] #listen .listen__wave > i { scale: 1 calc(1 - sin(var(--listen-p) * pi) * 0.7 * (1 - max(sin(var(--listen-k, 0) * 0.45 + var(--listen-p) * 18), -1 * sin(var(--listen-k, 0) * 0.45 + var(--listen-p) * 18)))); }
+@media (min-width: 48rem) {
+  [data-8b-live] #listen .listen__sheet { animation-name: listen-div-listen-sheet-clippath-d; }
+  [data-8b-live] #listen-title { animation-name: listen-listen-title-translate-d; }
+  [data-8b-live] #listen .listen__panel--voice, [data-8b-live] #listen .listen__panel--read { animation-name: listen-join; }
 }
-@media (max-width: 760px) {
-  #listen .listen__sheet { animation-name: listen-div-listen-sheet-clippath-m; }
-  #listen-title { animation-name: listen-listen-title-translate-m; }
-  #listen .listen__panel--voice { animation-name: listen-div-listen-panel-translate-m; }
-  #listen .listen__panel--read { animation-name: listen-div-listen-panel-translate-2-m; }
-}
-#listen .listen__panels { container-type: size; }
-#listen .listen__panel--read { overflow: visible; }
-#listen .listen__track--read { clip-path: inset(0% 0% 0% 50% round 0 var(--radius-2) var(--radius-2) 0); }
-#listen .listen__track--read.is-copy { clip-path: inset(0% 50% 0% 0% round var(--radius-2) 0 0 var(--radius-2)); animation-name: listen-copy-d; animation-timeline: --listen-t2; animation-range: cover 0% cover 100vh; animation-timing-function: linear; animation-fill-mode: both; }
-#listen .listen__track.is-copy .m-caption { background: transparent; box-shadow: none; color: transparent; }
-#listen .listen__track.is-copy .w { --listen-h: calc(0.45 + 0.55 * abs(sin(var(--i) * 1.7 + 3))); border-radius: 0.1875rem; background: repeating-linear-gradient(90deg, var(--color-2) 0 0.1875rem, transparent 0.1875rem 0.375rem) 50% 50% / 100% calc(var(--listen-h) * 100%) no-repeat; }
-#listen .listen__track > .listen__row { --listen-t: calc(0.8 * (var(--n) - 1) + 1.35); --listen-a: calc(0.8 * var(--i) / var(--listen-t)); --listen-b: calc((0.8 * var(--i) + 1) / var(--listen-t)); animation-name: listen-cross-x; animation-timeline: --listen-t2; animation-range: cover calc(100vh + (100% - 200vh) * var(--listen-a)) cover calc(100vh + (100% - 200vh) * var(--listen-b)); animation-timing-function: linear(0 0%, 0.005 5%, 0.02 10%, 0.045 15%, 0.08 20%, 0.125 25%, 0.18 30%, 0.245 35%, 0.32 40%, 0.405 45%, 0.5 50%, 0.595 55%, 0.68 60%, 0.755 65%, 0.82 70%, 0.875 75%, 0.92 80%, 0.955 85%, 0.98 90%, 0.995 95%, 1 100%); animation-fill-mode: both; }
-#listen .listen__wave { animation-name: listen-swell; animation-timeline: --listen-t2; animation-range: cover 100vh cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; }
-#listen .listen__wave > i { scale: 1 calc(1 - sin(var(--listen-p) * pi) * 0.7 * (1 - abs(sin(var(--i) * 0.45 + var(--listen-p) * 18)))); }
 @media (max-width: 47.99rem) {
-  #listen .listen__track--read { clip-path: inset(0% 0% 50% 0% round var(--radius-2) var(--radius-2) 0 0); }
-  #listen .listen__track--read.is-copy { clip-path: inset(50% 0% 0% 0% round 0 0 var(--radius-2) var(--radius-2)); animation-name: listen-copy-m; }
-  #listen .listen__track > .listen__row { animation-name: listen-cross-y; }
-}
-@keyframes listen-copy-d { 0% { translate: -16vw 0px; } 100% { translate: 0px 0px; } }
-@keyframes listen-copy-m { 0% { translate: -15.486% 0px; } 100% { translate: 0px 0px; } }
-@keyframes listen-cross-x { 0% { translate: calc(-100% - 64px) 0px; } 100% { translate: 0px 0px; } }
-@keyframes listen-cross-y { 0% { translate: 0px 50cqh; } 100% { translate: 0px 0px; } }
-@keyframes listen-swell { 0% { --listen-p: 0; } 100% { --listen-p: 1; } }
+  [data-8b-live] #listen .listen__sheet { animation-name: listen-div-listen-sheet-clippath-m; }
+  [data-8b-live] #listen-title { animation-name: listen-listen-title-translate-m; }
+  [data-8b-live] #listen .listen__panel--voice, [data-8b-live] #listen .listen__panel--read { animation-name: listen-join; }
+  [data-8b-live] #listen .listen__panel--voice { --listen-join: -7vw; }
+  [data-8b-live] #listen .listen__panel--read { --listen-join: 7vw; }
 }
 }
-@property --listen-p { syntax: '<number>'; inherits: true; initial-value: 0; }
 </style>
-<style data-8b-part="scene:calls" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
+<style data-8b-part="scene:calls">
 @layer scenes {
-#calls { timeline-scope: --calls-list; view-timeline: --calls-t1 block; view-timeline-inset: 0; --calls-s: 42vh; --calls-d: (100% - 100vh); --calls-rise: -12vh; }
-#calls .calls__list { view-timeline: --calls-list block; }
-#calls .calls__list > li { --calls-t: calc(var(--n) + 0.2); animation-name: calls-item-in, calls-item-out, calls-item-back; animation-timeline: --calls-list; animation-fill-mode: both, forwards, forwards; animation-timing-function: linear;
-  animation-range: cover calc(var(--calls-s) + var(--calls-d) * (var(--i) - 0.1) / var(--calls-t)) cover calc(var(--calls-s) + var(--calls-d) * (var(--i) + 0.15) / var(--calls-t)),
-    cover calc(var(--calls-s) + var(--calls-d) * (var(--i) + 0.9) / var(--calls-t)) cover calc(var(--calls-s) + var(--calls-d) * (var(--i) + 1.15) / var(--calls-t)),
-    cover calc(var(--calls-s) + var(--calls-d) * (var(--n) - 0.1) / var(--calls-t)) cover calc(var(--calls-s) + var(--calls-d) * (var(--n) + 0.2) / var(--calls-t)); }
-#calls .calls__list > li:first-child { animation-name: none, calls-item-out, calls-item-back; }
-#calls .calls__list > li:last-child { animation-name: calls-item-in, none, none; }
-#calls .phone [data-step] { animation-name: calls-step; animation-timeline: --calls-list; animation-range: cover calc(var(--calls-s) + var(--calls-d) * var(--calls-at) / 5.2) cover calc(var(--calls-s) + var(--calls-d) * (var(--calls-at) + 0.3) / 5.2); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform-origin: 50% 100%; }
-#calls .phone__log > li:nth-of-type(1) { --calls-at: 0.05; }
-#calls .phone__number { --calls-at: 1.05; }
-#calls .phone__log > li:nth-of-type(2) { --calls-at: 2.05; }
-#calls .phone__log > li:nth-of-type(3) { --calls-at: 3.05; }
-#calls .phone__log > li:nth-of-type(4) { --calls-at: 3.23; }
-#calls .phone__log > li:nth-of-type(5) { --calls-at: 4.05; }
-#calls .phone__saved { --calls-at: 4.23; }
-#calls .calls__device { animation-name: calls-device; animation-timeline: --calls-t1; animation-range: cover calc(100% - 100vh) cover calc(100% - 30vh); animation-timing-function: linear; animation-fill-mode: both; }
-@media (max-width: 47.99rem) {
-  #calls { --calls-s: 48vh; --calls-d: (100% - 100vh - 32.25 * 0.66rem - 2.5rem); --calls-rise: -8vh; }
-}
+/* One timeline of 5.2 across the list: from the first item's top at the reading line (58% of the view, phones 52%) to the last item's bottom there.
+   The scene script measures the first item's offset in the list (--calls-top) and that distance (--calls-span); time t sits at
+   cover calc(100vh - line + top + span · t / 5.2) of the list's view timeline. */
+[data-8b-live] #calls { timeline-scope: --calls-list; view-timeline: --calls-t1 block; view-timeline-inset: 0; --calls-line: 58vh; }
+[data-8b-live] #calls .calls__list { view-timeline: --calls-list block; view-timeline-inset: 0; }
+/* Item i lights from 0.32 at i − 0.1, dims at i + 0.9, and all light again at 4.9. */
+[data-8b-live] #calls .calls__list > li { animation-name: calls-item-in, calls-item-out, calls-item-lit; animation-timeline: --calls-list; animation-timing-function: linear; animation-fill-mode: both, forwards, forwards; animation-range:
+  cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--i) - 0.1) / 5.2) cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--i) + 0.15) / 5.2),
+  cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--i) + 0.9) / 5.2) cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--i) + 1.15) / 5.2),
+  cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * 4.9 / 5.2) cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px)); }
+[data-8b-live] #calls .calls__list > li:first-child { animation-name: none, calls-item-out, calls-item-lit; }
+[data-8b-live] #calls .calls__list > li:last-child { animation-name: calls-item-in, none, none; }
 @keyframes calls-item-in { 0% { opacity: 0.32; } 100% { opacity: 1; } }
 @keyframes calls-item-out { 0% { opacity: 1; } 100% { opacity: 0.32; } }
-@keyframes calls-item-back { 0% { opacity: 0.32; } 100% { opacity: 1; } }
+@keyframes calls-item-lit { 0% { opacity: 0.32; } 100% { opacity: 1; } }
+/* The phone's proof of step k rises in at k − 1 + 0.05 (a second node of the same step 0.18 later), for 0.3. */
+[data-8b-live] #calls .phone [data-step] { animation-name: calls-step; animation-timeline: --calls-list; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform-origin: 50% 100%; animation-range: cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * var(--calls-at) / 5.2) cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--calls-at) + 0.3) / 5.2); }
+[data-8b-live] #calls .phone [data-step="1"] { --calls-at: 0.05; }
+[data-8b-live] #calls .phone [data-step="2"] { --calls-at: 1.05; }
+[data-8b-live] #calls .phone [data-step="3"] { --calls-at: 2.05; }
+[data-8b-live] #calls .phone [data-step="4"] { --calls-at: 3.05; }
+[data-8b-live] #calls .phone [data-step="4"] ~ [data-step="4"] { --calls-at: 3.23; }
+[data-8b-live] #calls .phone [data-step="5"] { --calls-at: 4.05; }
+[data-8b-live] #calls .phone .phone__saved[data-step="5"] { --calls-at: 4.23; }
 @keyframes calls-step { 0% { opacity: 0; translate: 0px 14px; scale: 0.94; } 100% { opacity: 1; translate: 0px 0px; scale: 1; } }
-@keyframes calls-device { 0% { scale: 1; rotate: 0deg; translate: 0px 0px; } 100% { scale: 0.8; rotate: -7deg; translate: 0px var(--calls-rise); } }
+/* Exit: the phone shrinks, tilts and rises from the section's bottom at the bottom of the view to 30%. */
+[data-8b-live] #calls .calls__device { --calls-rise: -12vh; animation-name: calls-device-exit; animation-timeline: --calls-t1; animation-range: cover calc(100% - 100vh) cover calc(100% - 30vh); animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes calls-device-exit { 0% { translate: 0px 0px; rotate: 0deg; scale: 1; } 100% { translate: 0px var(--calls-rise); rotate: -7deg; scale: 0.8; } }
+@media (max-width: 47.99rem) {
+  [data-8b-live] #calls { --calls-line: 52vh; }
+  [data-8b-live] #calls .calls__device { --calls-rise: -8vh; }
 }
 }
 </style>
-<style data-8b-part="scene:tune" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
+<style data-8b-part="scene:tune">
 @layer scenes {
-#tune { view-timeline: --tune-t1 block; view-timeline-inset: 0; }
-#tune .tune__stage { --tune-x: 0px; --tune-y: calc(-1 * (var(--space-2) + 1rem) - 32.25 * 0.66rem / 2 - clamp(4rem, 8vw, 7rem) - 50%); --tune-s: 0.12; }
-@media (min-width: 48rem) { #tune .tune__stage { --tune-x: calc(22.7273% + 4rem * 3 / 11); --tune-y: calc(min(50vh, 100vh - var(--space-2) - 1rem - 17.5rem) - 100vh - clamp(4rem, 8vw, 7rem) - 50%); --tune-s: max(0.16, 16.25rem / (min(100vw, 88rem) - 2 * var(--space-1))); } }
-#tune .tune__slider { container-type: inline-size; }
-#tune .tune__stage, #tune .tune__sample > span:nth-of-type(-n+2), #tune .tune__settings > li:nth-of-type(-n+2) > .tune__ctl > .tune__fill, #tune .tune__settings > li:nth-of-type(-n+2) > .tune__ctl > .tune__thumb, #tune .tune__pill { animation-timeline: --tune-t1; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
-#tune .tune__stage { animation-name: tune-div-tune-stage-scale, tune-div-tune-stage-opacity, tune-div-tune-stage-visibility, tune-div-tune-stage-translate, tune-div-tune-stage-backgroundcolor, tune-div-tune-stage-color; animation-range: cover 0% cover 70vh, cover 0% cover 7vh, cover 0% cover 7vh, cover 1.4vh cover 70vh, cover 105vh cover 115vh, cover 105vh cover 115vh; }
-#tune .tune__sample > span:nth-of-type(-n+2) { animation-name: tune-span-tune-line-fontvariationsettings, tune-span-tune-line-scale; animation-range: cover 70vh cover 145vh, cover 70vh cover 103.3333vh; }
-#tune .tune__settings > li:nth-of-type(1) > .tune__ctl > .tune__fill { animation-name: tune-span-tune-fill-scale; animation-range: cover 70vh cover 103.3333vh; }
-#tune .tune__settings > li:nth-of-type(1) > .tune__ctl > .tune__thumb { animation-name: tune-span-tune-thumb-translate; animation-range: cover 70vh cover 103.3333vh; }
-#tune .tune__settings > li:nth-of-type(2) > .tune__ctl > .tune__fill { animation-name: tune-span-tune-fill-scale-2; animation-range: cover 70vh cover 145vh; }
-#tune .tune__settings > li:nth-of-type(2) > .tune__ctl > .tune__thumb { animation-name: tune-span-tune-thumb-translate-2; animation-range: cover 70vh cover 145vh; }
-#tune .tune__pill { animation-name: tune-b-tune-pill-translate; animation-range: cover 105vh cover 115vh; }
-@keyframes tune-div-tune-stage-scale { 0% { scale: 0; } 2% { scale: var(--tune-s); animation-timing-function: linear(0 0%, 0.005 5%, 0.02 10%, 0.045 15%, 0.08 20%, 0.125 25%, 0.18 30%, 0.245 35%, 0.32 40%, 0.405 45%, 0.5 50%, 0.595 55%, 0.68 60%, 0.755 65%, 0.82 70%, 0.875 75%, 0.92 80%, 0.955 85%, 0.98 90%, 0.995 95%, 1 100%); } 100% { scale: 1; } }
-@keyframes tune-div-tune-stage-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes tune-div-tune-stage-visibility { 0% { visibility: hidden; } 0.002% { visibility: visible; } 100% { visibility: visible; } }
-@keyframes tune-div-tune-stage-translate { 0% { translate: var(--tune-x) var(--tune-y); animation-timing-function: linear(0 0%, 0.005 5%, 0.02 10%, 0.045 15%, 0.08 20%, 0.125 25%, 0.18 30%, 0.245 35%, 0.32 40%, 0.405 45%, 0.5 50%, 0.595 55%, 0.68 60%, 0.755 65%, 0.82 70%, 0.875 75%, 0.92 80%, 0.955 85%, 0.98 90%, 0.995 95%, 1 100%); } 100% { translate: 0px 0px; } }
+[data-8b-live] #tune { view-timeline: --tune-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #tune .tune__stage, [data-8b-live] #tune .tune__line, [data-8b-live] #tune .tune__slider > .tune__fill, [data-8b-live] #tune .tune__slider > .tune__thumb, [data-8b-live] #tune .tune__pill { animation-timeline: --tune-t1; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+/* The re-set (top at 30% of the view to top at −45%, a timeline of 2.25): weight 300 → 800 → 600 and size up, the card flips dark at 1.05, sliders and the contrast pill move in step. */
+[data-8b-live] #tune .tune__stage { animation-name: tune-div-tune-stage-backgroundcolor, tune-div-tune-stage-color; animation-range: cover 105vh cover 115vh, cover 105vh cover 115vh; }
+[data-8b-live] #tune .tune__line { animation-name: tune-span-tune-line-fontvariationsettings, tune-span-tune-line-scale; animation-range: cover 70vh cover 145vh, cover 70vh cover 103.3333vh; }
+[data-8b-live] #tune [data-ctl="size"] > .tune__fill { animation-name: tune-span-tune-fill-scale; animation-range: cover 70vh cover 103.3333vh; }
+[data-8b-live] #tune [data-ctl="size"] > .tune__thumb { animation-name: tune-size-thumb; animation-range: cover 70vh cover 103.3333vh; }
+[data-8b-live] #tune [data-ctl="weight"] > .tune__fill { animation-name: tune-span-tune-fill-scale-2; animation-range: cover 70vh cover 145vh; }
+[data-8b-live] #tune [data-ctl="weight"] > .tune__thumb { animation-name: tune-weight-thumb; animation-range: cover 70vh cover 145vh; }
+[data-8b-live] #tune .tune__pill { animation-name: tune-b-tune-pill-translate; animation-range: cover 105vh cover 115vh; }
 @keyframes tune-span-tune-line-fontvariationsettings { 0% { font-variation-settings: "wght" 300; } 44.4444% { font-variation-settings: "wght" 800; } 64.4444% { font-variation-settings: "wght" 800; } 100% { font-variation-settings: "wght" 600; } }
 @keyframes tune-span-tune-line-scale { 0% { scale: 0.8; } 100% { scale: 1; } }
 @keyframes tune-span-tune-fill-scale { 0% { scale: 0.3 1; } 100% { scale: 0.75 1; } }
-@keyframes tune-span-tune-thumb-translate { 0% { translate: -45cqw 0px; } 100% { translate: 0px 0px; } }
 @keyframes tune-span-tune-fill-scale-2 { 0% { scale: 0 1; } 44.4444% { scale: 1; } 64.4444% { scale: 1; } 100% { scale: 0.6 1; } }
-@keyframes tune-span-tune-thumb-translate-2 { 0% { translate: -60cqw 0px; } 44.4444% { translate: 40cqw 0px; } 64.4444% { translate: 40cqw 0px; } 100% { translate: 0px 0px; } }
+/* Thumbs travel in their slider's measured width (--tune-track, the scene script). */
+@keyframes tune-size-thumb { 0% { translate: calc(var(--tune-track, 0px) * -0.45) 0px; } 100% { translate: 0px 0px; } }
+@keyframes tune-weight-thumb { 0% { translate: calc(var(--tune-track, 0px) * -0.6) 0px; } 44.4444% { translate: calc(var(--tune-track, 0px) * 0.4) 0px; } 64.4444% { translate: calc(var(--tune-track, 0px) * 0.4) 0px; } 100% { translate: 0px 0px; } }
 @keyframes tune-div-tune-stage-backgroundcolor { 0% { background-color: var(--color-2); } 100% { background-color: var(--color-1); } }
 @keyframes tune-div-tune-stage-color { 0% { color: var(--color-1); } 100% { color: var(--color-2); } }
 @keyframes tune-b-tune-pill-translate { 0% { translate: -100% 0px; } 100% { translate: 0px 0px; } }
-}
+/* Entry, only right after calls (the scene script sets data-handoff with the measured path): from the top of tune at the bottom of the view to 30%,
+   the card appears at the calls phone's screen (--tune-x, --tune-y, scale --tune-s) within the first 0.02 and grows along the path into place. */
+[data-8b-live] #tune[data-handoff] .tune__stage { animation-name: tune-stage-pop, tune-stage-path, tune-stage-grow, tune-stage-show, tune-div-tune-stage-backgroundcolor, tune-div-tune-stage-color; animation-timing-function: linear, linear(0, 0.0013, 0.005, 0.0112, 0.02, 0.0313, 0.045, 0.0612, 0.08, 0.1013, 0.125, 0.1512, 0.18, 0.2112, 0.245, 0.2813, 0.32, 0.3613, 0.405, 0.4512, 0.5, 0.5487, 0.595, 0.6388, 0.68, 0.7188, 0.755, 0.7887, 0.82, 0.8488, 0.875, 0.8988, 0.92, 0.9387, 0.955, 0.9688, 0.98, 0.9888, 0.995, 0.9988, 1), linear(0, 0.0013, 0.005, 0.0112, 0.02, 0.0313, 0.045, 0.0612, 0.08, 0.1013, 0.125, 0.1512, 0.18, 0.2112, 0.245, 0.2813, 0.32, 0.3613, 0.405, 0.4512, 0.5, 0.5487, 0.595, 0.6388, 0.68, 0.7188, 0.755, 0.7887, 0.82, 0.8488, 0.875, 0.8988, 0.92, 0.9387, 0.955, 0.9688, 0.98, 0.9888, 0.995, 0.9988, 1), linear, linear, linear; animation-fill-mode: both, both, forwards, both, both, both; animation-range: cover 0% cover 1.4vh, cover 1.4vh cover 70vh, cover 1.4vh cover 70vh, cover 0% cover 7vh, cover 105vh cover 115vh, cover 105vh cover 115vh; }
+@keyframes tune-stage-pop { 0% { scale: 0; } 100% { scale: var(--tune-s, 1); } }
+@keyframes tune-stage-path { 0% { translate: var(--tune-x, 0px) var(--tune-y, 0px); } 100% { translate: 0px 0px; } }
+@keyframes tune-stage-grow { 0% { scale: var(--tune-s, 1); } 100% { scale: 1; } }
+@keyframes tune-stage-show { 0% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; } }
 }
 </style>
-<style data-8b-part="scene:rooms" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
-@layer scenes {
-#rooms { --rooms-w: clamp(16rem, 34vw, 30rem); --rooms-gap: clamp(1rem, 2.4vw, 2.25rem); --rooms-end: 66vw; }
-#rooms .rooms__hold { height: calc(100vh + (var(--rooms-track-w, 100vw) - 100vw) * 1.5); padding-bottom: 0; view-timeline: --rooms-hold block; }
-#rooms .rooms__stage { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100vh; padding-top: 4.5rem; overflow: clip; }
-#rooms .rooms__track { display: flex; width: max-content; max-width: none; margin: 0; gap: var(--rooms-gap); padding-inline: var(--space-1); }
-#rooms .rooms__place { flex: none; width: var(--rooms-w); height: min(66vh, 40rem); aspect-ratio: auto; grid-column: auto; --rooms-at: calc(var(--space-1) + var(--i) * (var(--rooms-w) + var(--rooms-gap))); }
-#rooms .rooms__place { --rooms-pa: calc((var(--rooms-at) - 100vw) / max(1px, var(--rooms-track-w, 100vw) - 100vw)); --rooms-pb: calc((var(--rooms-at) - var(--rooms-end)) / max(1px, var(--rooms-track-w, 100vw) - 100vw)); --rooms-q: clamp(0, (var(--rooms-p) - var(--rooms-pa)) / (var(--rooms-pb) - var(--rooms-pa)), 1); }
-#rooms .rooms__place img { left: -8%; width: 116%; }
-#rooms .rooms__track { animation-name: rooms-travel, rooms-progress; animation-timeline: --rooms-hold; animation-range: cover 100vh cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; }
-#rooms .rooms__lines { --rooms-lead: min(0.9, 0.6 * 100vw / var(--rooms-track-w, 100vw)); }
-#rooms .rooms__line { --rooms-dash: calc((1 - var(--rooms-lead)) * (1 - var(--rooms-p)) * 1px); stroke-dasharray: 1; stroke-dashoffset: var(--rooms-dash); }
-#rooms .rooms__place img { translate: calc(7% * (1 - var(--rooms-q))) 0px; }
-#rooms .rooms__talk > * { --rooms-u: clamp(0, (var(--rooms-q) * (0.3 * (sibling-count() - 1) + 0.5) - 0.3 * (sibling-index() - 1)) / 0.5, 1); translate: 0px calc(36px * pow(1 - var(--rooms-u), 3)); opacity: calc(1 - pow(1 - var(--rooms-u), 3)); }
-@media (max-width: 47.99rem) {
-  #rooms { --rooms-w: 78vw; --rooms-end: 40vw; }
-  #rooms .rooms__place { height: min(62vh, 34rem); }
-}
-@keyframes rooms-travel { 0% { translate: 0px 0px; } 100% { translate: calc(100vw - 100%) 0px; } }
-@keyframes rooms-progress { 0% { --rooms-p: 0; } 100% { --rooms-p: 1; } }
-}
-}
+<style data-8b-part="scene:rooms">
 @property --rooms-p { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --rooms-lead { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --rooms-pa { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --rooms-pb { syntax: '<number>'; inherits: true; initial-value: 1; }
-@property --rooms-q { syntax: '<number>'; inherits: true; initial-value: 1; }
-@property --rooms-dash { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --rooms-u { syntax: '<number>'; inherits: true; initial-value: 1; }
-</style>
-<style data-8b-part="scene:voices" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-#voices .voices__photo { view-timeline-inset: 0; }
-#voices .voices__photo > img { animation-name: voices-div-voices-photo-img-scale; animation-range: cover 0% cover 50%; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+/* A tall hold with a sticky screen; --rooms-p runs 0 → 1 while the stage is stuck, the track moves by --rooms-travel (its measured overflow) over it. */
+[data-8b-live] #rooms .rooms__hold { height: calc(100vh + var(--rooms-travel, 0px) * 1.5); padding-bottom: 0; view-timeline: --rooms-hold block; view-timeline-inset: 0; animation-name: rooms-p; animation-timeline: --rooms-hold; animation-range: cover 100vh cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes rooms-p { 0% { --rooms-p: 0; } 100% { --rooms-p: 1; } }
+[data-8b-live] #rooms .rooms__stage { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100vh; padding-top: 4.5rem; overflow: clip; }
+[data-8b-live] #rooms .rooms__track { display: flex; width: max-content; max-width: none; margin: 0; gap: clamp(1rem, 2.4vw, 2.25rem); padding-inline: var(--space-1); translate: calc(var(--rooms-p) * var(--rooms-travel, 0px) * -1) 0px; }
+/* The two voice lines draw ahead of the track: dash offset from 1 − lead (--rooms-dash, measured) to 0 while the stage is stuck. */
+[data-8b-live] #rooms .rooms__line { stroke-dasharray: 1; animation-name: rooms-draw; animation-timeline: --rooms-hold; animation-range: cover 100vh cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes rooms-draw { 0% { stroke-dashoffset: var(--rooms-dash, 0); } 100% { stroke-dashoffset: 0; } }
+/* Each place's own progress q: p between --rooms-a (its left edge at the right of the view) and the end line, 1 / span = --rooms-k (the scene script). */
+[data-8b-live] #rooms .rooms__place { flex: none; width: clamp(16rem, 34vw, 30rem); height: min(66vh, 40rem); aspect-ratio: auto; --rooms-q: clamp(0, (var(--rooms-p) - var(--rooms-a, 0)) * var(--rooms-k, 1), 1); }
+[data-8b-live] #rooms .rooms__place:last-child { grid-column: auto; }
+[data-8b-live] #rooms .rooms__place img { left: -8%; width: 116%; translate: calc((1 - var(--rooms-q)) * 7%) 0px; }
+/* Captions rise in turn (0.5 each, 0.3 apart, power2.out = 1 − (1 − t)³): t = (q · (0.5 + 0.3 (m − 1)) − 0.3 j) / 0.5. */
+[data-8b-live] #rooms .rooms__talk > * { --rooms-u: calc(1 - clamp(0, (var(--rooms-q) * var(--rooms-span, 0.8) - var(--rooms-j, 0) * 0.3) * 2, 1)); opacity: calc(1 - var(--rooms-u) * var(--rooms-u) * var(--rooms-u)); translate: 0px calc(var(--rooms-u) * var(--rooms-u) * var(--rooms-u) * 36px); }
+@media (max-width: 47.99rem) {
+  [data-8b-live] #rooms .rooms__place { width: 78vw; height: min(62vh, 34rem); }
+}
+}
+</style>
+<style data-8b-part="scene:voices">
+@layer scenes {
+[data-8b-live] #voices .voices__photo { view-timeline-inset: 0; }
+[data-8b-live] #voices .voices__photo > img { animation-name: voices-div-voices-photo-img-scale; animation-range: cover 0% cover 50%; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
 @keyframes voices-ul-voices-col-translate { 0% { translate: 0px 14vh; } 100% { translate: 0px 0px; } }
 @keyframes voices-ul-voices-col-translate-2 { 0% { translate: 0px 42vh; } 100% { translate: 0px 0px; } }
 @keyframes voices-div-voices-photo-img-scale { 0% { scale: 1.2; } 100% { scale: 1; } }
 @keyframes voices-li-m-card-translate { 0% { translate: -28px 6vh; } 100% { translate: 0px 0px; } }
 @keyframes voices-li-m-card-translate-2 { 0% { translate: 28px 16vh; } 100% { translate: 0px 0px; } }
-@media (min-width: 761px) {
-  #voices .voices__cols { view-timeline: --voices-t1 block; view-timeline-inset: 0; }
-  #voices .voices__photo { view-timeline: --voices-t2 block; }
-  #voices .voices__cols > ul:nth-of-type(-n+2) { animation-timeline: --voices-t1; animation-range: cover 0% cover 82vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
-  #voices .voices__cols > ul:nth-of-type(1) { animation-name: voices-ul-voices-col-translate; }
-  #voices .voices__cols > ul:nth-of-type(2) { animation-name: voices-ul-voices-col-translate-2; }
-  #voices .voices__photo > img { animation-timeline: --voices-t2; }
+@media (min-width: 48rem) {
+  [data-8b-live] #voices .voices__cols { view-timeline: --voices-t1 block; view-timeline-inset: 0; }
+  [data-8b-live] #voices .voices__photo { view-timeline: --voices-t2 block; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(-n+2) { animation-timeline: --voices-t1; animation-range: cover 0% cover 82vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(1) { animation-name: voices-ul-voices-col-translate; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(2) { animation-name: voices-ul-voices-col-translate-2; }
+  [data-8b-live] #voices .voices__photo > img { animation-timeline: --voices-t2; }
 }
-@media (max-width: 760px) {
-  #voices .voices__photo { view-timeline: --voices-t1 block; }
-  #voices .voices__photo > img { animation-timeline: --voices-t1; }
-  #voices .voices__cols > ul:nth-of-type(1) > li { view-timeline: --voices-item block; view-timeline-inset: 0; animation-timeline: --voices-item; animation-range: cover 0% cover 42vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
-  #voices .voices__cols > ul:nth-of-type(1) > li:nth-of-type(2n+1) { animation-name: voices-li-m-card-translate; }
-  #voices .voices__cols > ul:nth-of-type(1) > li:nth-of-type(2n+2) { animation-name: voices-li-m-card-translate-2; }
-  #voices .voices__cols > ul:nth-of-type(2) > li { view-timeline: --voices-item-2 block; view-timeline-inset: 0; animation-timeline: --voices-item-2; animation-range: cover 0% cover 42vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
-  #voices .voices__cols > ul:nth-of-type(2) > li:nth-of-type(2n+1) { animation-name: voices-li-m-card-translate; }
-  #voices .voices__cols > ul:nth-of-type(2) > li:nth-of-type(2n+2) { animation-name: voices-li-m-card-translate-2; }
-}
+@media (max-width: 47.99rem) {
+  [data-8b-live] #voices .voices__photo { view-timeline: --voices-t1 block; }
+  [data-8b-live] #voices .voices__photo > img { animation-timeline: --voices-t1; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(1) > li { view-timeline: --voices-item block; view-timeline-inset: 0; animation-timeline: --voices-item; animation-range: cover 0% cover 42vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(1) > li:nth-of-type(2n+1) { animation-name: voices-li-m-card-translate; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(1) > li:nth-of-type(2n+2) { animation-name: voices-li-m-card-translate-2; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(2) > li { view-timeline: --voices-item-2 block; view-timeline-inset: 0; animation-timeline: --voices-item-2; animation-range: cover 0% cover 42vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(2) > li:nth-of-type(2n+1) { animation-name: voices-li-m-card-translate; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(2) > li:nth-of-type(2n+2) { animation-name: voices-li-m-card-translate-2; }
 }
 }
 </style>
-<style data-8b-part="scene:setup" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
+<style data-8b-part="scene:setup">
 @layer scenes {
-#setup { --setup-nav: calc(0.875rem + var(--nav-h, 3.75rem) + 12px); --setup-step: 1.25rem; }
-#setup .setup__card { position: sticky; top: calc(var(--setup-nav) + var(--setup-i) * var(--setup-step)); }
-#setup .setup__steps { timeline-scope: --setup-card-2, --setup-card-3; }
-#setup .setup__card:nth-child(2) { view-timeline: --setup-card-2 block; }
-#setup .setup__card:nth-child(3) { view-timeline: --setup-card-3 block; }
-#setup .setup__card:not(:last-child) { animation-name: setup-card-back; animation-range: cover 0% cover calc(100vh - var(--setup-nav) - (var(--setup-i) + 1) * var(--setup-step)); animation-timing-function: linear; animation-fill-mode: both; transform-origin: 50% 0%; }
-#setup .setup__card:nth-child(1) { animation-timeline: --setup-card-2; }
-#setup .setup__card:nth-child(2) { animation-timeline: --setup-card-3; }
-@media (max-width: 47.99rem) {
-  #setup { --setup-step: 0.75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-8b-live] #setup .setup__card { position: sticky; top: calc(var(--page-nav-h, 5.5rem) + var(--setup-i) * 1.25rem); }
+    @media (max-width: 47.99rem) {
+      [data-8b-live] #setup .setup__card { top: calc(var(--page-nav-h, 5.25rem) + var(--setup-i) * 0.75rem); }
+    }
+  }
 }
-@keyframes setup-card-back { 0% { scale: 1; filter: brightness(1); } 100% { scale: 0.92; filter: brightness(0.68); } }
-}
+@layer scenes {
+/* Card i steps back while card i + 1 arrives: from that card's natural top (--setup-from, measured on the non-sticky list) at the bottom of the view
+   to its natural top at its own sticky top (--setup-to = natural top − sticky top). The last card never moves. */
+[data-8b-live] #setup .setup__steps { view-timeline: --setup-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #setup .setup__steps > li:not(:last-child) { animation-name: setup-li-setup-card-scale, setup-li-setup-card-filter; animation-timeline: --setup-t1; animation-timing-function: linear; animation-fill-mode: both; transform: none; animation-range: cover var(--setup-from, 0px) cover calc(100vh + var(--setup-to, 0px)); }
+@keyframes setup-li-setup-card-scale { 0% { scale: 1; } 100% { scale: 0.92; } }
+@keyframes setup-li-setup-card-filter { 0% { filter: brightness(1); } 100% { filter: brightness(0.68); } }
 }
 </style>
-<style data-8b-part="scene:start" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
+<style data-8b-part="scene:start">
+@property --start-bar { syntax: '<number>'; inherits: true; initial-value: 0; }
 @layer scenes {
-#start .start__window { view-timeline: --start-window block; animation-name: start-window-d; animation-timeline: --start-window; animation-range: cover 8vh cover 90vh; animation-timing-function: linear; animation-fill-mode: both; }
-#start .start__window img { animation-name: start-photo; animation-timeline: --start-window; animation-range: cover 8vh cover 90vh; animation-timing-function: linear; animation-fill-mode: both; }
-#start-title { view-timeline: --start-title block; }
-#start-title .w { display: inline-block; position: relative; --start-t: calc(0.16 * (var(--n) - 1) + 0.5); --start-a: calc(0.16 * var(--i) / var(--start-t)); --start-b: calc((0.16 * var(--i) + 0.5) / var(--start-t)); animation-name: start-bar; animation-timeline: --start-title; animation-range: cover calc(4vh + (100% - 68vh) * var(--start-a)) cover calc(4vh + (100% - 68vh) * var(--start-b)); animation-timing-function: linear; animation-fill-mode: both; color: color-mix(in srgb, currentColor calc(100% - var(--start-bar) * 100%), transparent); }
-#start-title .w::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 56%; translate: 0 -50%; border-radius: 0.25rem; background: repeating-linear-gradient(90deg, var(--color-4) 0 0.25rem, transparent 0.25rem 0.5rem); opacity: var(--start-bar); scale: 1 var(--start-bar); }
-@media (max-width: 47.99rem) {
-  #start .start__window { animation-name: start-window-m; }
+[data-8b-live] #start .start__window, [data-8b-live] #start .start__window > img { animation-timeline: --start-t1; animation-range: cover 8vh cover 90vh; animation-timing-function: linear; animation-fill-mode: both; }
+[data-8b-live] #start .start__window { view-timeline: --start-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #start .start__window > img { animation-name: start-div-start-window-img-scale; transform: none; }
+@keyframes start-div-start-window-clippath-d { 0% { clip-path: inset(15% 31% round 84px); } 99.998% { clip-path: inset(0.003% 0.0062% round 28.0112px); } 100% { clip-path: inset(0% round 28px); } }
+@keyframes start-div-start-window-clippath-m { 0% { clip-path: inset(22% 12% round 84px); } 99.998% { clip-path: inset(0.0044% 0.0024% round 28.0112px); } 100% { clip-path: inset(0% round 28px); } }
+@keyframes start-div-start-window-img-scale { 0% { scale: 1.32; } 100% { scale: 1; } }
+@media (min-width: 48rem) {
+  [data-8b-live] #start .start__window { animation-name: start-div-start-window-clippath-d; }
 }
-@keyframes start-window-d { 0% { clip-path: inset(15% 31% 15% 31% round calc(var(--radius-2) * 3)); } 100% { clip-path: inset(0% 0% 0% 0% round var(--radius-2)); } }
-@keyframes start-window-m { 0% { clip-path: inset(22% 12% 22% 12% round calc(var(--radius-2) * 3)); } 100% { clip-path: inset(0% 0% 0% 0% round var(--radius-2)); } }
-@keyframes start-photo { 0% { scale: 1.32; } 100% { scale: 1; } }
+@media (max-width: 47.99rem) {
+  [data-8b-live] #start .start__window { animation-name: start-div-start-window-clippath-m; }
+}
+/* The heading is transcribed word by word: --start-bar 1 → 0 per word, staggered 0.16 of 0.5, from its top at 96% of the view to its bottom at 64%. */
+[data-8b-live] #start-title { view-timeline: --start-title block; }
+[data-8b-live] #start-title .w { position: relative; display: inline-block; color: color-mix(in srgb, currentColor calc(100% - var(--start-bar) * 100%), transparent); animation-name: start-bar; animation-timeline: --start-title; animation-timing-function: linear; animation-fill-mode: both; animation-range: cover calc(4vh + (100% - 68vh) * var(--i) * 0.16 / (0.34 + 0.16 * var(--n))) cover calc(4vh + (100% - 68vh) * (var(--i) * 0.16 + 0.5) / (0.34 + 0.16 * var(--n))); }
+[data-8b-live] #start-title .w::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 56%; translate: 0 -50%; border-radius: 0.25rem; background: repeating-linear-gradient(90deg, var(--color-4) 0 0.25rem, transparent 0.25rem 0.5rem); opacity: var(--start-bar); scale: 1 var(--start-bar); }
 @keyframes start-bar { 0% { --start-bar: 1; } 100% { --start-bar: 0; } }
 }
-}
-@property --start-bar { syntax: '<number>'; inherits: true; initial-value: 0; }
 </style>
-<style data-8b-part="scene:footer" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
-@supports (animation-timeline: view()) and (order: sibling-index()) {
+<style data-8b-part="scene:footer">
 @layer scenes {
-#footer .footer__brand { view-timeline: --footer-t1 block; view-timeline-inset: 0; }
-#footer .footer__word, #footer .footer__logo-a, #footer .footer__logo-b { animation-timeline: --footer-t1; animation-timing-function: linear; animation-fill-mode: both; }
-#footer .footer__word { animation-name: footer-p-footer-word-translate; animation-range: cover 0% cover calc(76.9231% - 76.9231vh); transform: none; }
-#footer .footer__logo-a, #footer .footer__logo-b { animation-name: footer-path-footer-logo-a-strokedashoffset, footer-path-footer-logo-a-strokedasharray; }
-#footer .footer__logo-a { animation-range: cover 0% cover calc(76.9231% - 76.9231vh); }
-#footer .footer__logo-b { animation-range: cover calc(23.0769% - 23.0769vh) cover calc(100% - 100vh); }
+[data-8b-live] #footer .footer__brand { view-timeline: --footer-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #footer .footer__word, [data-8b-live] #footer .footer__logo-a, [data-8b-live] #footer .footer__logo-b { animation-timeline: --footer-t1; animation-timing-function: linear; animation-fill-mode: both; }
+[data-8b-live] #footer .footer__word { animation-name: footer-p-footer-word-translate; animation-range: cover 0% cover calc(76.9231% - 76.9231vh); transform: none; }
+[data-8b-live] #footer .footer__logo-a, [data-8b-live] #footer .footer__logo-b { animation-name: footer-path-footer-logo-a-strokedashoffset, footer-path-footer-logo-a-strokedasharray; }
+[data-8b-live] #footer .footer__logo-a { animation-range: cover 0% cover calc(76.9231% - 76.9231vh); }
+[data-8b-live] #footer .footer__logo-b { animation-range: cover calc(23.0769% - 23.0769vh) cover calc(100% - 100vh); }
 @keyframes footer-p-footer-word-translate { 0% { translate: 0px 70%; } 100% { translate: 0px 0px; } }
 @keyframes footer-path-footer-logo-a-strokedashoffset { 0% { stroke-dashoffset: 1px; } 99.998% { stroke-dashoffset: 0.0002px; } 100% { stroke-dashoffset: 0px; } }
 @keyframes footer-path-footer-logo-a-strokedasharray { 0% { stroke-dasharray: 1px; } 100% { stroke-dasharray: 1px; } }
 }
-}
 </style>
+
+<script src="/a/{{gate}}"></script>
 </head>
 <body class="m-text">
 <a class="skip-link m-text-6" href="#main">Skip to content</a>
 
 <!-- navigation: top bar: logo, section links, Get-the-app button; phone menu overlay -->
-<header class="nav on-dark" id="nav" data-8b-section="navigation" data-8b-box="nav@html">
+<header class="nav on-dark" id="nav" data-8b-section="navigation">
   <nav class="nav__bar" aria-label="Main">
     <a class="nav__brand" href="#hero" aria-label="Finda, back to top">
       <svg class="nav__mark" viewBox="0 0 40 28" aria-hidden="true"><path class="nav__mark-a" d="M29 6.5A12 12 0 1 0 32 14"/><path class="nav__mark-b" d="M14 13l6 6L35 4"/></svg>
       <span class="nav__word m-text-5">Finda</span>
     </a>
-    <ul class="nav__links m-text-6" data-8b-items>
+    <ul class="nav__links m-text-6" data-8b-items=":scope > li">
       <li><a class="m-link-2" href="#listen">How it works</a></li>
       <li><a class="m-link-2" href="#calls">Giving it back</a></li>
-      <li><a class="m-link-2" href="#rooms">Where it helps</a></li>
+      <li><a class="m-link-2" href="#rooms">Places</a></li>
       <li><a class="m-link-2" href="#voices">Proof</a></li>
       <li><a class="m-link-2" href="#faq">Questions</a></li>
       <li><a class="m-link-2" href="#contact">Contact</a></li>
     </ul>
     <a class="m-btn-3 nav__cta" href="/app"><span class="m-btn__label">Make a sticker</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a>
-    <button class="m-icon-btn nav__toggle" type="button" aria-label="Open menu" popovertarget="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    <button class="m-icon-btn nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
   </nav>
-  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" popover>
-    <button class="m-icon-btn menu__close" type="button" aria-label="Close menu" popovertarget="menu" popovertargetaction="hide" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <ul class="menu__links m-text-5" data-8b-items>
+  <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+    <button class="m-icon-btn menu__close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <ul class="menu__links m-text-5" data-8b-items=":scope > li">
       <li><a class="m-link-2" href="#listen">How it works</a></li>
       <li><a class="m-link-2" href="#calls">Giving it back</a></li>
-      <li><a class="m-link-2" href="#rooms">Where it helps</a></li>
+      <li><a class="m-link-2" href="#rooms">Places</a></li>
       <li><a class="m-link-2" href="#voices">Proof</a></li>
       <li><a class="m-link-2" href="#faq">Questions</a></li>
       <li><a class="m-link-2" href="#contact">Contact</a></li>
@@ -893,19 +855,19 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
         <ellipse class="hero__flow hero__flow--b" pathLength="1"/>
       </svg>
       <div class="hero__chip hero__chip--1"><p class="m-caption"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I found your keys. Are you near?</span></p></div>
-      <div class="hero__chip hero__chip--2"><p class="m-caption"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Yes. Can we meet by the gate?</span></p></div>
-      <div class="hero__chip hero__chip--3"><p class="m-caption-2"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I have them back. Paying you now.</span></p></div>
+      <div class="hero__chip hero__chip--2"><p class="m-caption"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Yes. By the gate?</span></p></div>
+      <div class="hero__chip hero__chip--3"><p class="m-caption-2"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Got them. Paying you now.</span></p></div>
     </div>
   </div>
   <div class="hero__copy l-wrap">
     <div class="hero__intro">
       <h1 class="m-text-2 hero__title" id="hero-title">Lost things find their way home.</h1>
       <div class="hero__lower">
-        <p class="m-text-4 hero__lead">Put a Finda sticker on your keys, bag or laptop. If it goes missing, lock a reward. Whoever finds it scans the sticker and gets paid when you have it back.</p>
-        <ul class="hero__proof m-text-6" data-8b-items>
-          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="hero__tick" d="M3 8.5l3 3 7-7"/></svg>No app for the finder</li>
-          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="hero__tick" d="M3 8.5l3 3 7-7"/></svg>No fees to pay</li>
-          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="hero__tick" d="M3 8.5l3 3 7-7"/></svg>Runs on Stellar testnet</li>
+        <p class="m-text-4 hero__lead">A sticker for your things. A locked reward for whoever returns them.</p>
+        <ul class="hero__proof m-text-6" data-8b-items=":scope > li">
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="hero__tick" d="M3 8.5l3 3 7-7"/></svg>No app</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="hero__tick" d="M3 8.5l3 3 7-7"/></svg>No fees</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="hero__tick" d="M3 8.5l3 3 7-7"/></svg>Stellar testnet</li>
         </ul>
         <div class="hero__actions">
           <a class="m-btn" href="/app"><span class="m-btn__label">Make a sticker</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a>
@@ -920,23 +882,23 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
 <section class="listen" id="listen" data-8b-section="voice-to-text" aria-labelledby="listen-title">
   <div class="listen__sheet m-band" aria-hidden="true"></div>
   <div class="listen__head l-wrap">
-    <h2 class="m-text-3 listen__title" id="listen-title">A reward the finder can check before they call.</h2>
-    <p class="m-text-4 listen__lead" data-8b-motion="readAlong" data-8b-split="words">Anyone can write “reward if found” on a tag. Few people believe it. With Finda the money is already set aside, the finder can see it, and the owner cannot take it back after a claim.</p>
+    <h2 class="m-text-3 listen__title" id="listen-title">A reward they can see before they call.</h2>
+    <p class="m-text-4 listen__lead" data-8b-motion="readAlong" data-8b-split="words">Locked first. Claimed by the finder. Never taken back.</p>
   </div>
   <div class="listen__hold">
     <div class="listen__stage l-wrap">
       <div class="listen__panels">
         <div class="listen__panel listen__panel--voice">
           <p class="m-text-6 listen__label">They scan</p>
-          <div class="listen__wave" aria-hidden="true" data-8b-items><i style="--h:.32"></i><i style="--h:.5"></i><i style="--h:.74"></i><i style="--h:.58"></i><i style="--h:.9"></i><i style="--h:.66"></i><i style="--h:.42"></i><i style="--h:.3"></i><i style="--h:.54"></i><i style="--h:.82"></i><i style="--h:1"></i><i style="--h:.7"></i><i style="--h:.46"></i><i style="--h:.36"></i><i style="--h:.6"></i><i style="--h:.86"></i><i style="--h:.64"></i><i style="--h:.4"></i><i style="--h:.28"></i><i style="--h:.48"></i><i style="--h:.72"></i><i style="--h:.94"></i><i style="--h:.62"></i><i style="--h:.38"></i><i style="--h:.52"></i><i style="--h:.78"></i><i style="--h:.56"></i><i style="--h:.34"></i></div>
+          <div class="listen__wave" aria-hidden="true"><i style="--h:.32"></i><i style="--h:.5"></i><i style="--h:.74"></i><i style="--h:.58"></i><i style="--h:.9"></i><i style="--h:.66"></i><i style="--h:.42"></i><i style="--h:.3"></i><i style="--h:.54"></i><i style="--h:.82"></i><i style="--h:1"></i><i style="--h:.7"></i><i style="--h:.46"></i><i style="--h:.36"></i><i style="--h:.6"></i><i style="--h:.86"></i><i style="--h:.64"></i><i style="--h:.4"></i><i style="--h:.28"></i><i style="--h:.48"></i><i style="--h:.72"></i><i style="--h:.94"></i><i style="--h:.62"></i><i style="--h:.38"></i><i style="--h:.52"></i><i style="--h:.78"></i><i style="--h:.56"></i><i style="--h:.34"></i></div>
           <div class="listen__track listen__track--voice" aria-hidden="true"></div>
         </div>
         <div class="listen__panel listen__panel--read">
           <p class="m-text-6 listen__label">You read</p>
-          <div class="listen__track listen__track--read" data-8b-items data-8b-copies="1">
-            <div class="listen__row"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text" data-8b-split="words">Hi, I found a black bag at the bus stop.</span></p></div>
-            <div class="listen__row"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text" data-8b-split="words">It has your sticker, and I can see the $5.</span></p></div>
-            <div class="listen__row"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text" data-8b-split="words">I am here until four if you can come.</span></p></div>
+          <div class="listen__track listen__track--read" data-8b-items=":scope > .listen__row" data-8b-fixed="3">
+            <div class="listen__row"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I found a black bag.</span></p></div>
+            <div class="listen__row"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I can see the $5 reward.</span></p></div>
+            <div class="listen__row"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I am at the bus stop until four.</span></p></div>
           </div>
         </div>
       </div>
@@ -949,44 +911,44 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
   <div class="calls__sheet m-band-3" aria-hidden="true" data-8b-motion="bandRise"></div>
   <div class="calls__inner l-wrap">
     <div class="calls__head">
-      <h2 class="m-text-3" id="calls-title" data-8b-motion="captionIn" data-8b-split="lines">Giving it back is the easy part.</h2>
+      <h2 class="m-text-3" id="calls-title" data-8b-motion="captionIn" data-8b-split="lines">Giving it back is easy.</h2>
       <div class="calls__head-copy">
-        <p class="m-text-4 calls__lead">The finder uses the camera they already have. No app, no password and no wallet. A fingerprint or screen lock makes their account in seconds.</p>
+        <p class="m-text-4 calls__lead">The finder only needs a camera.</p>
         <a class="m-btn" href="/app"><span class="m-btn__label">Make a sticker</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a>
       </div>
     </div>
     <div class="calls__grid">
-      <ul class="calls__list" data-8b-items data-8b-fixed="5">
-        <li class="calls__item"><h3 class="m-text-5">A message from a stranger</h3><p class="m-text-8">The finder scans the sticker and writes to you. You see it the next time you open the item.</p></li>
-        <li class="calls__item"><h3 class="m-text-5">Your number stays yours</h3><p class="m-text-8">Messages pass through the sticker. They are locked with its key, so our server cannot read them.</p></li>
-        <li class="calls__item"><h3 class="m-text-5">Agree where to meet</h3><p class="m-text-8">Write back and choose somewhere public. You never have to share an address.</p></li>
-        <li class="calls__item"><h3 class="m-text-5">The claim is locked in</h3><p class="m-text-8">Once the finder claims the reward, nobody can swap them for a friend or call it off.</p></li>
-        <li class="calls__item"><h3 class="m-text-5">Pay when it is in your hands</h3><p class="m-text-8">Scan the code on the finder’s phone. The reward moves to them in a few seconds.</p></li>
+      <ul class="calls__list" data-8b-items=":scope > li" data-8b-fixed="5">
+        <li class="calls__item"><h3 class="m-text-5">They write to you</h3><p class="m-text-8">Straight from the sticker.</p></li>
+        <li class="calls__item"><h3 class="m-text-5">Your number stays hidden</h3><p class="m-text-8">Messages are sealed.</p></li>
+        <li class="calls__item"><h3 class="m-text-5">You agree where to meet</h3><p class="m-text-8">Pick somewhere public.</p></li>
+        <li class="calls__item"><h3 class="m-text-5">The claim is locked</h3><p class="m-text-8">Nobody can swap the finder.</p></li>
+        <li class="calls__item"><h3 class="m-text-5">You pay in person</h3><p class="m-text-8">Scan their code. Done.</p></li>
       </ul>
       <div class="calls__aside">
         <div class="calls__sticky">
           <div class="calls__device">
-            <figure class="phone" aria-label="Example of a conversation about a lost bag">
+            <figure class="phone" aria-label="Example of a chat about a lost bag">
               <div class="phone__screen">
                 <div class="phone__top">
                   <p class="phone__who">Black backpack</p>
                   <p class="phone__state"><span class="phone__dot" aria-hidden="true"></span>Reward locked · $5</p>
                   <span class="phone__end" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14c4-4 12-4 16 0l-2 3-3-1v-2c-2-1-4-1-6 0v2l-3 1z"/></svg></span>
                 </div>
-                <p class="phone__number" data-step="2">Your number · hidden from the finder</p>
+                <p class="phone__number" data-step="2">Your number · hidden</p>
                 <ol class="phone__log">
-                  <li class="phone__msg" data-step="1"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Hello, I found this bag at the bus stop.</span></p></li>
-                  <li class="phone__msg phone__msg--you" data-step="3"><p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Thank you! Can we meet at the gate?</span></p><p class="phone__note">Only sticker holders can read this</p></li>
-                  <li class="phone__cue" data-step="4">Reward claimed · cannot be called off</li>
-                  <li class="phone__msg" data-step="4"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Yes. I will be there at four.</span></p></li>
-                  <li class="phone__msg phone__msg--you" data-step="5"><p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I have it back. Paying you now.</span></p></li>
+                  <li class="phone__msg" data-step="1"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I found this bag.</span></p></li>
+                  <li class="phone__msg phone__msg--you" data-step="3"><p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Thank you! At the gate?</span></p><p class="phone__note">Sealed</p></li>
+                  <li class="phone__cue" data-step="4">Reward claimed</li>
+                  <li class="phone__msg" data-step="4"><p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Yes, at four.</span></p></li>
+                  <li class="phone__msg phone__msg--you" data-step="5"><p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Got it. Paying now.</span></p></li>
                 </ol>
-                <p class="phone__saved" data-step="5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>$5 paid to the finder</p>
+                <p class="phone__saved" data-step="5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>$5 paid</p>
                 <div class="phone__bar" aria-hidden="true">
                   <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v6h-6"/></svg>Sticker</span>
                   <span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Lost</span>
                   <span><svg viewBox="0 0 24 24"><path d="M4 6h16v10H9l-5 4z"/></svg>Message</span>
-                  <span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>Pay</span>
+                  <span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pay</span>
                 </div>
               </div>
             </figure>
@@ -1002,23 +964,23 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
   <div class="tune__sheet m-band-2" aria-hidden="true"></div>
   <div class="tune__inner l-wrap">
     <div class="tune__stage">
-      <p class="tune__meta m-text-6"><span><i aria-hidden="true"></i>What a finder sees</span><span>Reward $5 · 7 days to pay</span></p>
+      <p class="tune__meta m-text-6"><span><i aria-hidden="true"></i>The finder sees</span><span>$5 · 7 days</span></p>
       <p class="tune__sample m-text-2"><span class="tune__line" style="--len:13">Five dollars,</span> <span class="tune__line" style="--len:13">yours to earn</span></p>
     </div>
     <div class="tune__body">
       <div class="tune__head">
-        <h2 class="m-text-3" id="tune-title" data-8b-motion="captionIn" data-8b-split="lines">Clear rules, kept by a contract.</h2>
-        <p class="m-text-4">You choose the reward. The contract on Stellar keeps the promise, so neither side has to trust the other, or us.</p>
+        <h2 class="m-text-3" id="tune-title" data-8b-motion="captionIn" data-8b-split="lines">Rules nobody can bend.</h2>
+        <p class="m-text-4">A Stellar contract keeps them.</p>
       </div>
-      <ul class="tune__settings" data-8b-items data-8b-fixed="8">
-        <li class="tune__row"><h3 class="m-text-5">You set the reward</h3><p class="m-text-8">Two, five or ten test dollars, locked when you report a loss.</p><span class="tune__ctl tune__slider" data-ctl="size" aria-hidden="true"><span class="tune__fill"></span><span class="tune__thumb"></span></span></li>
-        <li class="tune__row"><h3 class="m-text-5">You set the time to pay</h3><p class="m-text-8">From one minute to 30 days after a claim.</p><span class="tune__ctl tune__slider" data-ctl="weight" aria-hidden="true"><span class="tune__fill"></span><span class="tune__thumb"></span></span></li>
-        <li class="tune__row"><h3 class="m-text-5">If you never pay</h3><p class="m-text-8">The reward goes to charity. It does not come back to you.</p><span class="tune__ctl tune__seg" data-ctl="contrast" aria-hidden="true"><b class="tune__pill"></b><span>You</span><span>Charity</span></span></li>
-        <li class="tune__row"><h3 class="m-text-5">Network fees</h3><p class="m-text-8">Finda pays them, so nobody needs to buy anything first.</p><span class="tune__ctl tune__tag" aria-hidden="true">Paid</span></li>
-        <li class="tune__row"><h3 class="m-text-5">Take it back before a claim</h3><p class="m-text-8">Found it behind the sofa? Your reward returns in full.</p><span class="tune__ctl tune__toggle" aria-hidden="true"></span></li>
-        <li class="tune__row"><h3 class="m-text-5">Who can claim</h3><p class="m-text-8">Only someone holding the sticker, and only once.</p><span class="tune__ctl tune__tag" aria-hidden="true">Once</span></li>
-        <li class="tune__row"><h3 class="m-text-5">A second chance after a false claim</h3><p class="m-text-8">Lock another reward for the real finder.</p><span class="tune__ctl tune__toggle" aria-hidden="true"></span></li>
-        <li class="tune__row"><h3 class="m-text-5">Opens with a fingerprint</h3><p class="m-text-8">Or your face, or your screen lock. There is no password to forget.</p><span class="tune__ctl tune__toggle" aria-hidden="true"></span></li>
+      <ul class="tune__settings" data-8b-items=":scope > li" data-8b-fixed="8">
+        <li class="tune__row"><h3 class="m-text-5">Reward</h3><p class="m-text-8">$2, $5 or $10.</p><span class="tune__ctl tune__slider" data-ctl="size" aria-hidden="true"><span class="tune__fill"></span><span class="tune__thumb"></span></span></li>
+        <li class="tune__row"><h3 class="m-text-5">Time to pay</h3><p class="m-text-8">One minute to 30 days.</p><span class="tune__ctl tune__slider" data-ctl="weight" aria-hidden="true"><span class="tune__fill"></span><span class="tune__thumb"></span></span></li>
+        <li class="tune__row"><h3 class="m-text-5">If you never pay</h3><p class="m-text-8">It goes to charity.</p><span class="tune__ctl tune__seg" data-ctl="contrast" aria-hidden="true"><b class="tune__pill"></b><span>You</span><span>Charity</span></span></li>
+        <li class="tune__row"><h3 class="m-text-5">Fees</h3><p class="m-text-8">Finda covers them.</p><span class="tune__ctl tune__tag" aria-hidden="true">Free</span></li>
+        <li class="tune__row"><h3 class="m-text-5">Changed your mind?</h3><p class="m-text-8">Take it back before a claim.</p><span class="tune__ctl tune__toggle" aria-hidden="true"></span></li>
+        <li class="tune__row"><h3 class="m-text-5">Claims</h3><p class="m-text-8">One finder, once.</p><span class="tune__ctl tune__tag" aria-hidden="true">Once</span></li>
+        <li class="tune__row"><h3 class="m-text-5">False claim?</h3><p class="m-text-8">Lock another reward.</p><span class="tune__ctl tune__toggle" aria-hidden="true"></span></li>
+        <li class="tune__row"><h3 class="m-text-5">Sign in</h3><p class="m-text-8">Fingerprint or face.</p><span class="tune__ctl tune__toggle" aria-hidden="true"></span></li>
       </ul>
     </div>
   </div>
@@ -1029,54 +991,54 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
   <div class="rooms__sheet m-band-4" aria-hidden="true"></div>
   <div class="rooms__head l-wrap">
     <h2 class="m-text-3" id="rooms-title" data-8b-motion="captionIn" data-8b-split="lines">Wherever you left it.</h2>
-    <p class="m-text-4 rooms__lead" data-8b-motion="readAlong" data-8b-split="words">A sticker costs nothing to print. Put one on anything that leaves the house with you, and on the things that leave with your children.</p>
+    <p class="m-text-4 rooms__lead" data-8b-motion="readAlong" data-8b-split="words">Keys, bags, phones, cards.</p>
   </div>
   <div class="rooms__hold">
     <div class="rooms__stage">
       <p class="rooms__now m-text-6"><i aria-hidden="true"></i>Finder and owner</p>
-      <div class="rooms__track" data-8b-items data-8b-box="rooms-track@section">
+      <div class="rooms__track" data-8b-items=":scope > .rooms__place">
         <svg class="rooms__lines" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="rooms__line rooms__line--a" pathLength="1" d="M0 60C40 10 80 10 120 50S200 95 240 55 320 5 360 45 440 95 480 55 560 5 600 45 680 95 720 55 800 5 840 45 920 95 1000 50"/>
           <path class="rooms__line rooms__line--b" pathLength="1" d="M0 40C40 90 80 90 120 50S200 5 240 45 320 95 360 55 440 5 480 45 560 95 600 55 680 5 720 45 800 95 840 55 920 5 1000 50"/>
         </svg>
         <figure class="rooms__place">
-          <img src="https://images.unsplash.com/photo-1786772444593-63542e7d0618?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8M3x8cGhhcm1hY2lzdCUyMHRhbGtpbmclMjB0byUyMGN1c3RvbWVyJTIwY291bnRlcnxlbnwxfDF8fHwxNzkxMjA5NTc1fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=560&amp;q=60" width="1600" height="2400" alt="A woman with a backpack orders at a café counter" loading="lazy" decoding="async">
-          <figcaption class="rooms__label m-text-6">At the counter</figcaption>
-          <div class="rooms__talk">
-            <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Someone left these keys here.</span></p>
-            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Scan the sticker on them.</span></p>
-          </div>
-        </figure>
-        <figure class="rooms__place">
-          <img src="https://images.unsplash.com/photo-1627662166825-a860471632e4?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MXx8ZmFtaWx5JTIwZGlubmVyJTIwdGFibGUlMjBjb252ZXJzYXRpb24lMjBsYXVnaGluZ3xlbnwxfDF8fHwxNzkxMjA5NTc1fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=560&amp;q=60" width="1600" height="1803" alt="A family laughs together over lunch at a home table" loading="lazy" decoding="async">
-          <figcaption class="rooms__label m-text-6">Around the table</figcaption>
-          <div class="rooms__talk">
-            <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Is this your school bag?</span></p>
-            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">No, but it has a sticker.</span></p>
-          </div>
-        </figure>
-        <figure class="rooms__place">
-          <img src="https://images.unsplash.com/photo-1790469337210-02bde622b520?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MXx8ZG9jdG9yJTIwdGFsa2luZyUyMHdpdGglMjBlbGRlcmx5JTIwcGF0aWVudHxlbnwxfDF8fHwxNzkxMjA5NTc3fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=560&amp;q=60" width="1600" height="2400" alt="A smiling clinician in a white coat talks with an older patient" loading="lazy" decoding="async">
-          <figcaption class="rooms__label m-text-6">At the clinic</figcaption>
-          <div class="rooms__talk">
-            <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">A phone was left in the chair.</span></p>
-            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Its owner is on the way.</span></p>
-          </div>
-        </figure>
-        <figure class="rooms__place">
-          <img src="https://images.unsplash.com/photo-1638957835514-224c57ffe617?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MXx8bGVjdHVyZSUyMGhhbGwlMjBzdHVkZW50cyUyMGxpc3RlbmluZ3xlbnwxfDF8fHwxNzkxMjA5NTc2fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=560&amp;q=60" width="1600" height="2397" alt="An audience listens to a talk in a bright hall" loading="lazy" decoding="async">
-          <figcaption class="rooms__label m-text-6">At the talk</figcaption>
+          <img src="https://images.unsplash.com/photo-1718279597963-90e70e1eba23?w=1400&q=75&auto=format&fit=crop" width="1400" height="1867" alt="A laptop left alone on a cafe table" loading="lazy" decoding="async">
+          <figcaption class="rooms__label m-text-6">At the cafe</figcaption>
           <div class="rooms__talk">
             <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Whose laptop is this?</span></p>
-            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">The sticker will tell us.</span></p>
+            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Scan the sticker.</span></p>
           </div>
         </figure>
         <figure class="rooms__place">
-          <img src="https://images.unsplash.com/photo-1787767296743-b59cbed3809d?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8NHx8ZnJpZW5kcyUyMHRhbGtpbmclMjBvdXRkb29ycyUyMGNhZmV8ZW58MXwxfHx8MTc5MTIwOTU3N3ww&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=560&amp;q=60" width="1600" height="2092" alt="Neighbours sit and chat outside a shop on a cobbled street" loading="lazy" decoding="async">
-          <figcaption class="rooms__label m-text-6">On the corner</figcaption>
+          <img src="https://images.unsplash.com/photo-1757865579170-8d64d9aab467?w=1400&q=75&auto=format&fit=crop" width="1400" height="2100" alt="A green suitcase covered in stickers stands alone in an airport" loading="lazy" decoding="async">
+          <figcaption class="rooms__label m-text-6">At the airport</figcaption>
           <div class="rooms__talk">
-            <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I think you dropped your ID.</span></p>
-            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">You just earned five dollars.</span></p>
+            <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">This one is alone.</span></p>
+            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Its owner is coming.</span></p>
+          </div>
+        </figure>
+        <figure class="rooms__place">
+          <img src="https://images.unsplash.com/photo-1760909148912-1f3f45ab3f5c?w=1400&q=75&auto=format&fit=crop" width="1400" height="1867" alt="A yellow backpack left on a station bench" loading="lazy" decoding="async">
+          <figcaption class="rooms__label m-text-6">At the station</figcaption>
+          <div class="rooms__talk">
+            <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">You left your bag.</span></p>
+            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">On my way!</span></p>
+          </div>
+        </figure>
+        <figure class="rooms__place">
+          <img src="https://images.unsplash.com/photo-1614330315526-166f2d71e544?w=1400&q=75&auto=format&fit=crop" width="1400" height="2098" alt="A brown wallet standing open on the road" loading="lazy" decoding="async">
+          <figcaption class="rooms__label m-text-6">On the street</figcaption>
+          <div class="rooms__talk">
+            <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">I found your wallet.</span></p>
+            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">You just earned $5.</span></p>
+          </div>
+        </figure>
+        <figure class="rooms__place">
+          <img src="https://images.unsplash.com/photo-1644729693400-fa1a99da2ea3?w=1400&q=75&auto=format&fit=crop" width="1400" height="2100" alt="Two bags left on a bench in the woods" loading="lazy" decoding="async">
+          <figcaption class="rooms__label m-text-6">On the trail</figcaption>
+          <div class="rooms__talk">
+            <p class="m-caption"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Two bags, nobody here.</span></p>
+            <p class="m-caption-2"><span class="m-caption__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">One has a sticker.</span></p>
           </div>
         </figure>
       </div>
@@ -1088,29 +1050,27 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
 <section class="voices" id="voices" data-8b-section="testimonials" aria-labelledby="voices-title">
   <div class="voices__sheet m-band" aria-hidden="true" data-8b-motion="bandRise"></div>
   <div class="voices__inner l-wrap">
-    <h2 class="m-text-3 voices__title" id="voices-title" data-8b-motion="captionIn" data-8b-split="lines">Do not take our word for it. Try to cheat it.</h2>
+    <h2 class="m-text-3 voices__title" id="voices-title" data-8b-motion="captionIn" data-8b-split="lines">Try to cheat it.</h2>
     <div class="voices__grid">
       <figure class="voices__expert">
-        <div class="voices__photo"><img src="https://images.unsplash.com/photo-1787767296743-b59cbed3809d?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8NHx8ZnJpZW5kcyUyMHRhbGtpbmclMjBvdXRkb29ycyUyMGNhZmV8ZW58MXwxfHx8MTc5MTIwOTU3N3ww&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=560&amp;q=60" width="1600" height="2092" alt="Neighbours sit and chat outside a shop on a cobbled street" loading="lazy" decoding="async"></div>
-        <blockquote class="voices__quote m-text-4" data-8b-motion="readAlong" data-8b-split="words"><p>In a test across 40 countries, people reported 40% of the empty wallets they were handed, and 51% of the ones with money inside. Many finders want to help. They need a way to reach you.</p></blockquote>
-        <figcaption class="voices__who m-text-6"><span class="voices__badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><p>Cohn and others, Science, 2019<br><span>17,303 wallets in 355 cities</span></p></figcaption>
+        <div class="voices__photo"><img src="https://images.unsplash.com/photo-1727893512947-8bdc773ceb02?w=1400&q=75&auto=format&fit=crop" width="1400" height="2100" alt="One hand passes a car key to another" loading="lazy" decoding="async"></div>
+        <blockquote class="voices__quote m-text-4" data-8b-motion="readAlong" data-8b-split="words"><p>In 40 countries, people reported 51% of lost wallets with cash inside.</p></blockquote>
+        <figcaption class="voices__who m-text-6"><span class="voices__badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><p>Science, 2019<br><span>17,303 wallets</span></p></figcaption>
       </figure>
       <div class="voices__cols">
-        <ul class="voices__col" data-8b-items>
-          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.500 2v4.500c0 3.500-2.300 5.800-5.500 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">The owner tries to take back a claimed reward.</p><p class="m-text-6">Refused: NotOpen</p></li>
-          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.500 2v4.500c0 3.500-2.300 5.800-5.500 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">The owner tries to pay a friend instead of the finder.</p><p class="m-text-6">Refused: WrongFinder</p></li>
-          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.500 2v4.500c0 3.500-2.300 5.800-5.500 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">The owner tries to claim their own reward.</p><p class="m-text-6">Refused: OwnerCannotClaim</p></li>
-          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.500 2v4.500c0 3.500-2.300 5.800-5.500 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">The owner names a charity that is not on the list.</p><p class="m-text-6">Refused: UnknownCharity</p></li>
+        <ul class="voices__col" data-8b-items=":scope >
+          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.5 2v4.5c0 3.5-2.3 5.8-5.5 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Take a claimed reward back</p><p class="m-text-6">Refused</p></li>
+          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.5 2v4.5c0 3.5-2.3 5.8-5.5 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Pay a friend instead</p><p class="m-text-6">Refused</p></li>
+          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.5 2v4.5c0 3.5-2.3 5.8-5.5 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Claim your own reward</p><p class="m-text-6">Refused</p></li>
         </ul>
-        <ul class="voices__col" data-8b-items>
-          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.500 2v4.500c0 3.500-2.300 5.800-5.500 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">A second person tries to claim the same reward.</p><p class="m-text-6">Refused: NotOpen</p></li>
-          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.500 2v4.500c0 3.500-2.300 5.800-5.500 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Someone sends the reward to charity before the deadline.</p><p class="m-text-6">Refused: TooEarly</p></li>
-          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.500 2v4.500c0 3.500-2.300 5.800-5.500 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Someone claims a reward without the sticker.</p><p class="m-text-6">Refused: bad signature</p></li>
-          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.500 2v4.500c0 3.500-2.300 5.800-5.500 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Someone tries to be paid twice.</p><p class="m-text-6">Refused: NotClaimed</p></li>
+        <ul class="voices__col" data-8b-items=":scope >
+          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.5 2v4.5c0 3.5-2.3 5.8-5.5 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Claim it twice</p><p class="m-text-6">Refused</p></li>
+          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.5 2v4.5c0 3.5-2.3 5.8-5.5 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Send it to charity early</p><p class="m-text-6">Refused</p></li>
+          <li class="m-card"><p class="voices__stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.5 2v4.5c0 3.5-2.3 5.8-5.5 7.500-3.200-1.700-5.500-4-5.500-7.500V3z"/></svg></p><p class="m-text">Claim without the sticker</p><p class="m-text-6">Refused</p></li>
         </ul>
       </div>
     </div>
-    <p style="margin-top:2.500rem"><a class="m-btn" href="/proof"><span class="m-btn__label">Try to cheat it</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a></p>
+    <p style="margin-top:2.5rem"><a class="m-btn" href="/proof"><span class="m-btn__label">Try it yourself</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a></p>
   </div>
 </section>
 
@@ -1119,33 +1079,33 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
   <div class="setup__sheet m-band-2" aria-hidden="true"></div>
   <div class="setup__inner l-wrap">
     <div class="setup__head">
-      <h2 class="m-text-3" id="setup-title" data-8b-motion="captionIn" data-8b-split="lines">Three steps, before you lose anything.</h2>
-      <p class="m-text-4">If you can print a page and use a phone camera, you can use Finda.</p>
+      <h2 class="m-text-3" id="setup-title" data-8b-motion="captionIn" data-8b-split="lines">Three steps.</h2>
+      <p class="m-text-4">All you need is a phone.</p>
     </div>
-    <ol class="setup__steps" data-8b-items data-8b-fixed="3">
+    <ol class="setup__steps" data-8b-items=":scope > li" data-8b-fixed="3">
       <li class="setup__card" style="--setup-i:0">
         <p class="setup__num m-text-2" aria-hidden="true">1</p>
-        <div class="setup__copy"><h3 class="m-text-5">Make a sticker</h3><p class="m-text-8">Open Finda, use your fingerprint or screen lock, and name the thing. Print the sticker and tape it on.</p></div>
+        <div class="setup__copy"><h3 class="m-text-5">Stick</h3><p class="m-text-8">Print a sticker. Put it on.</p></div>
         <div class="setup__ui m-text-6" aria-hidden="true">
           <p class="setup__check"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Account made</p>
-          <p class="setup__check"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Sticker registered</p>
-          <p class="setup__check"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>$20 in test money added</p>
+          <p class="setup__check"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Sticker ready</p>
+          <p class="setup__check"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>$20 test money</p>
         </div>
       </li>
       <li class="setup__card" style="--setup-i:1">
         <p class="setup__num m-text-2" aria-hidden="true">2</p>
-        <div class="setup__copy"><h3 class="m-text-5">Lock a reward if you lose it</h3><p class="m-text-8">Tap “I lost it” and choose an amount. Until then your money stays with you.</p></div>
+        <div class="setup__copy"><h3 class="m-text-5">Lock</h3><p class="m-text-8">Lost it? Set a reward.</p></div>
         <div class="setup__ui m-text-6" aria-hidden="true">
           <p class="setup__option setup__option--on">$5 reward<span>Selected</span></p>
-          <p class="setup__option">7 days to pay<span>Then charity</span></p>
+          <p class="setup__option">7 days to pay<span>Selected</span></p>
         </div>
       </li>
       <li class="setup__card on-dark" style="--setup-i:2">
         <p class="setup__num m-text-2" aria-hidden="true">3</p>
-        <div class="setup__copy"><h3 class="m-text-5">Meet. Check. Pay.</h3><p class="m-text-8">Take your item back first. Then scan the code on the finder’s phone and approve the payment.</p></div>
+        <div class="setup__copy"><h3 class="m-text-5">Pay</h3><p class="m-text-8">Get it back. Scan their code.</p></div>
         <div class="setup__ui" aria-hidden="true">
-          <p class="m-caption"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Here it is. All of it is inside.</span></p>
-          <p class="m-caption-2"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Thank you. The $5 is yours.</span></p>
+          <p class="m-caption"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Here is your bag.</span></p>
+          <p class="m-caption-2"><span class="m-caption__wave"><i></i><i></i><i></i><i></i></span><span class="m-caption__text">Thank you. $5 is yours.</span></p>
         </div>
       </li>
     </ol>
@@ -1157,18 +1117,15 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
   <div class="faq__sheet m-band" aria-hidden="true"></div>
   <div class="faq__inner l-wrap">
     <div class="faq__head">
-      <h2 class="m-text-3" id="faq-title" data-8b-motion="captionIn" data-8b-split="lines">Questions, answered plainly.</h2>
-      <p class="m-text-8">Something else? <a class="m-link" href="#contact">Ask the builder</a>.</p>
+      <h2 class="m-text-3" id="faq-title" data-8b-motion="captionIn" data-8b-split="lines">Questions.</h2>
+      <p class="m-text-8"><a class="m-link" href="#contact">Ask another</a></p>
     </div>
-    <div class="faq__list" data-8b-items>
-      <details class="faq__item"><summary class="m-text-5">Is this real money?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">No. Finda runs on Stellar testnet, so the dollars are test money with no value. The contract, the transactions and the rules are real, and you can look each one up.</p></details>
-      <details class="faq__item"><summary class="m-text-5">Does the finder need a crypto wallet?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">No. They scan with the camera and approve with a fingerprint, face or screen lock. That makes a Stellar account for them. Finda pays the fees.</p></details>
-      <details class="faq__item"><summary class="m-text-5">Can the owner refuse to pay?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">They can refuse, but they gain nothing. After a claim the reward can only go to the finder or to charity, unless the finder gives it up.</p></details>
-      <details class="faq__item"><summary class="m-text-5">What if someone claims it and has nothing?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">They are not paid, because only you can release the reward. A false claim can still tie it up until the deadline. You can lock a second reward for the real finder.</p></details>
-      <details class="faq__item"><summary class="m-text-5">What if I lose the phone with my account on it?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">Keep a copy of the sticker. Open it on another phone and sign in with the same passkey. This works when your passkeys are backed up by Google, Apple or a password manager.</p></details>
-      <details class="faq__item"><summary class="m-text-5">Who can read the messages?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">Anyone who has the sticker or its link. They are locked with a key inside the QR code, and our server only stores the locked version.</p></details>
-      <details class="faq__item"><summary class="m-text-5">Which charity gets unpaid rewards?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">On testnet it is a test account that stands in for one. The list is fixed when the contract is deployed, so an owner cannot name themselves.</p></details>
-      <details class="faq__item"><summary class="m-text-5">Why does this need Stellar?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">A finder has to know that the reward exists and cannot be withdrawn, without trusting the owner or us. A contract can promise that. A website alone cannot.</p></details>
+    <div class="faq__list" data-8b-items=":scope >
+      <details class="faq__item"><summary class="m-text-5">Is it real money?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">No. It is test money on Stellar testnet.</p></details>
+      <details class="faq__item"><summary class="m-text-5">Does the finder need a wallet?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">No. A fingerprint makes their account.</p></details>
+      <details class="faq__item"><summary class="m-text-5">Can the owner refuse to pay?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">Yes, but the money goes to charity. They never get it back.</p></details>
+      <details class="faq__item"><summary class="m-text-5">Who can read the messages?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">Only people who have the sticker.</p></details>
+      <details class="faq__item"><summary class="m-text-5">What if I lose my phone?<span class="faq__icon" aria-hidden="true"></span></summary><p class="m-text">Keep a copy of the sticker. Open it on a new phone and sign in.</p></details>
     </div>
   </div>
 </section>
@@ -1178,11 +1135,11 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
   <div class="start__sheet m-band-4" aria-hidden="true"></div>
   <div class="start__inner l-wrap">
     <div class="start__window">
-      <img src="https://images.unsplash.com/photo-1726047336347-77803fc5f725?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MXx8d29tYW4lMjBzbWlsaW5nJTIwYXQlMjBwaG9uZSUyMGdyZWVuJTIwbGVhdmVzJTIwYmFja2dyb3VuZHxlbnwxfDB8fHwxNzkxMjA5Njc3fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=1600&amp;q=60" width="1600" height="1067" alt="A young woman smiles as she talks on the phone in a leafy garden" loading="lazy" decoding="async">
+      <img src="https://images.unsplash.com/photo-1564767609342-620cb19b2357?w=1400&q=75&auto=format&fit=crop" width="1400" height="1050" alt="Keys resting in an open hand" loading="lazy" decoding="async">
     </div>
     <div class="start__copy">
-      <h2 class="m-text-3" id="start-title" data-8b-split="words">Label it today. Get it back someday.</h2>
-      <p class="m-text-4">Free on Stellar testnet, on the phone you already own.</p>
+      <h2 class="m-text-3" id="start-title" data-8b-split="words">Label it before you lose it.</h2>
+      <p class="m-text-4">Free on Stellar testnet.</p>
       <div class="start__actions">
         <a class="m-btn" href="/app"><span class="m-btn__label">Make a sticker</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="m-link m-text-6" href="/proof">See the proof</a>
@@ -1196,21 +1153,20 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
   <div class="contact__sheet m-band-2" aria-hidden="true" data-8b-motion="bandRise"></div>
   <div class="contact__inner l-wrap">
     <div class="contact__info">
-      <h2 class="m-text-3" id="contact-title" data-8b-motion="captionIn" data-8b-split="lines">Tell us what broke, or what is missing.</h2>
-      <p class="m-text-4">Finda is built in the open by one person. Questions and problems go to its public page on GitHub.</p>
-      <figure class="contact__photo"><img src="https://images.unsplash.com/photo-1766066014237-00645c74e9c6?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MXx8Y3VzdG9tZXIlMjBzdXBwb3J0JTIwd29tYW4lMjBoZWFkc2V0JTIwc21pbGluZ3xlbnwxfDB8fHwxNzkxMjA5NjI1fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=600&amp;q=60" width="1600" height="1067" alt="A smiling woman wearing a headset at her desk" loading="lazy" decoding="async"></figure>
-      <ul class="contact__ways" data-8b-items>
-        <li><p class="m-text-6">Questions</p><a class="m-link m-text-5" href="https://github.com/Robotmac01/finda/issues">Ask on GitHub</a></li>
-        <li><p class="m-text-6">Code</p><a class="m-link m-text-5" href="https://github.com/Robotmac01/finda">Read the source</a></li>
-        <li><p class="m-text-6">Contract</p><a class="m-link m-text-5" href="/proof">See it on Stellar</a></li>
+      <h2 class="m-text-3" id="contact-title" data-8b-motion="captionIn" data-8b-split="lines">Say hello.</h2>
+      <p class="m-text-4">Notes go to our public GitHub page.</p>
+      <figure class="contact__photo"><img src="https://images.unsplash.com/photo-1768244016569-1b4553623961?w=1400&q=75&auto=format&fit=crop" width="1400" height="2100" alt="A woman laughs outdoors, holding her phone" loading="lazy" decoding="async"></figure>
+      <ul class="contact__ways" data-8b-items=":scope >
+        <li><p class="m-text-6">Code</p><a class="m-link m-text-5" href="https://github.com/Robotmac01/finda">GitHub</a></li>
+        <li><p class="m-text-6">Contract</p><a class="m-link m-text-5" href="/proof">Stellar</a></li>
       </ul>
     </div>
     <form class="contact__form" id="contact-form" action="https://github.com/Robotmac01/finda/issues/new" method="get" target="_blank">
-      <h3 class="m-text-5">Write a note</h3>
-      <div class="m-field"><label class="m-field__label" for="contact-title">What is it about?</label><input class="m-field__input" id="contact-title" name="title" type="text" required></div>
-      <div class="m-field"><label class="m-field__label" for="contact-message">What happened?</label><textarea class="m-field__input" id="contact-message" name="body" rows="5" required></textarea></div>
+      <h3 class="m-text-5">Send a note</h3>
+      <div class="m-field"><label class="m-field__label" for="contact-title">Subject</label><input class="m-field__input" id="contact-title" name="title" type="text" required></div>
+      <div class="m-field"><label class="m-field__label" for="contact-message">Message</label><textarea class="m-field__input" id="contact-message" name="body" rows="4" required></textarea></div>
       <button class="m-btn-2" type="submit"><span class="m-btn__label">Continue on GitHub</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></button>
-      <p class="contact__status m-text-8">Opens GitHub with your note filled in. It will be public.</p>
+      <p class="contact__status m-text-8" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
@@ -1222,14 +1178,14 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
   <div class="footer__inner l-wrap">
     <div class="footer__top">
       <div class="footer__pitch">
-        <h2 class="m-text-5" id="footer-title">A reward locked for whoever returns your lost things.</h2>
-        <p class="m-text-4">Built on Stellar testnet for Stellar Hacks: Full Orbit.</p>
+        <h2 class="m-text-5" id="footer-title">Lost things find their way home.</h2>
+        <p class="m-text-4">Built on Stellar testnet.</p>
         <a class="m-link m-text-6" href="#hero">Back to the top</a>
       </div>
-      <div class="footer__cols m-text-6" data-8b-items>
-        <div class="footer__col"><h2 class="m-text-6">Product</h2><ul><li><a class="m-link-2" href="#listen">How it works</a></li><li><a class="m-link-2" href="#calls">Giving it back</a></li><li><a class="m-link-2" href="#rooms">Where it helps</a></li><li><a class="m-link-2" href="#tune">The rules</a></li></ul></div>
-        <div class="footer__col"><h2 class="m-text-6">Help</h2><ul><li><a class="m-link-2" href="#faq">Questions</a></li><li><a class="m-link-2" href="#contact">Contact</a></li><li><a class="m-link-2" href="https://github.com/Robotmac01/finda">Source code</a></li></ul></div>
-        <div class="footer__col"><h2 class="m-text-6">Start</h2><ul><li><a class="m-link-2" href="/app">My things</a></li><li><a class="m-link-2" href="#setup">Three steps</a></li><li><a class="m-link-2" href="/proof">Proof</a></li></ul></div>
+      <div class="footer__cols m-text-6" data-8b-items=":scope > .footer__col">
+        <div class="footer__col"><h2 class="m-text-6">Product</h2><ul><li><a class="m-link-2" href="#listen">How it works</a></li><li><a class="m-link-2" href="#calls">Giving it back</a></li><li><a class="m-link-2" href="#rooms">Places</a></li><li><a class="m-link-2" href="#tune">Rules</a></li></ul></div>
+        <div class="footer__col"><h2 class="m-text-6">Help</h2><ul><li><a class="m-link-2" href="#faq">Questions</a></li><li><a class="m-link-2" href="#contact">Contact</a></li></ul></div>
+        <div class="footer__col"><h2 class="m-text-6">Open</h2><ul><li><a class="m-link-2" href="/app">My things</a></li><li><a class="m-link-2" href="/proof">Proof</a></li><li><a class="m-link-2" href="https://github.com/Robotmac01/finda">Code</a></li></ul></div>
       </div>
     </div>
     <div class="footer__brand" aria-hidden="true">
@@ -1237,13 +1193,23 @@ html { --ease-expo-out: linear(0, 0.086 1.3%, 0.1291 2%, 0.1702 2.7%, 0.2463 4.1
       <p class="footer__word m-text-2" style="--len:5">Finda</p>
     </div>
     <div class="footer__legal m-text-7">
-      <p>© 2026 INDUSTRIALIST. MIT license. · Design: <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
-      <ul data-8b-items><li><a class="m-link" href="https://github.com/Robotmac01/finda/blob/main/SECURITY.md">Security</a></li><li><a class="m-link" href="https://github.com/Robotmac01/finda/blob/main/CREDITS.md">Credits</a></li></ul>
+      <p>© 2026 INDUSTRIALIST · Design: <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
+      <ul data-8b-items=":scope > li"><li><a class="m-link" href="#hero">Privacy</a></li><li><a class="m-link" href="#hero">Terms</a></li><li><a class="m-link" href="#hero">Emergency calling</a></li></ul>
     </div>
-    <p class="footer__note m-text-7">Finda is a testnet project. Its money has no value and its contract has not been audited. It is not affiliated with or endorsed by the Stellar Development Foundation.</p>
+    <p class="footer__note m-text-7">Test money only. Not audited. Not affiliated with the Stellar Development Foundation.</p>
   </div>
 </footer>
 
+
+
+
+
+
+
+
+
+
+<script src="/a/{{nav}}"></script>
 <script src="/a/{{linea}}"></script>
 </body>
 </html>

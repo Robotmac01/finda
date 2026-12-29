@@ -1,73 +1,68 @@
-/* Screens of the app itself. Colours, type and buttons come from the Linea template. */
-html { background: var(--color-2); }
-body { min-height: 100dvh; display: flex; flex-direction: column; }
-.ui-nav { padding: 0.75rem var(--space-1) 0; }
-.ui-nav nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 44rem; margin: 0 auto; padding: 0.5rem 0.5rem 0.5rem 1.25rem; border-radius: var(--radius-3); background: var(--color-1); color: var(--color-2); }
-.ui-brand { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; text-decoration: none; }
-.ui-brand svg { width: 1.75rem; fill: none; stroke: var(--color-2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.ui-brand path:last-child { stroke: var(--color-4); }
-.ui-nav .m-btn-3 { padding-inline: 1rem; }
-#view { flex: 1; width: 100%; max-width: calc(44rem + 2 * var(--space-1)); margin: 0 auto; padding: 2rem var(--space-1) 4rem; display: grid; gap: 1.5rem; align-content: start; transition: opacity 0.2s; }
-.is-loading #view { opacity: 0.45; }
-.ui-hero { display: grid; gap: 1.25rem; padding-block: 1.5rem; justify-items: start; }
-.ui-hero h1, .ui-title h1 { text-wrap: balance; overflow-wrap: anywhere; }
-.ui-block { display: grid; gap: 1rem; padding: 1.5rem; border-radius: var(--radius-2); background: var(--color-3); }
-.ui-block--act { background: var(--color-6); color: var(--color-2); }
-.ui-block--act .ui-block { background: color-mix(in srgb, var(--color-2) 10%, transparent); padding: 1rem; }
-.ui-block--act :focus-visible, .ui-balance :focus-visible { outline-color: var(--color-2); }
-.ui-balance { display: grid; gap: 0.375rem; padding: 1.5rem; border-radius: var(--radius-2); background: var(--color-6); color: var(--color-2); }
-.ui-balance .ui-action { margin-top: 0.75rem; }
-.ui-title { display: grid; gap: 0.75rem; justify-items: start; }
-.ui-action { display: grid; gap: 0.5rem; justify-items: start; width: 100%; }
-.ui-action > button { width: 100%; }
+/* The app's own screens, in the Linea template's bands, photo openings and buttons. */
+html { background: var(--color-1); }
+#view { display: block; transition: opacity 0.2s; }
+#view > * { position: relative; padding: calc(var(--radius-1) + 0.5rem) max(var(--space-1), (100% - 44rem) / 2) calc(var(--radius-1) + 3rem); background: var(--color-2); }
+#view > * + * { margin-top: calc(-1 * var(--radius-1)); border-radius: var(--radius-1) var(--radius-1) 0 0; }
+#view > :first-child { padding-top: 7rem; }
+.is-loading #view { opacity: 0.55; }
+.ui-wait { min-height: 100svh; background: var(--color-6) !important; color: var(--color-2); }
+#view > .ui-hero { display: grid; gap: 1.5rem; align-content: start; justify-items: start; background: var(--color-6); color: var(--color-2); }
+#view > .ui-hero--photo { min-height: 100svh; padding-bottom: 24rem; background: linear-gradient(180deg, var(--color-6) 34%, color-mix(in srgb, var(--color-6) 70%, transparent) 52%, transparent 74%), var(--photo) 50% 100% / 100% auto no-repeat var(--color-6); }
+.ui-hero h1, .ui-block h1 { text-wrap: balance; overflow-wrap: anywhere; }
+.ui-block { display: grid; gap: 1.25rem; }
+#view > .ui-block--warm { background: var(--color-3); }
+#view > .ui-block--act { background: var(--color-4); }
+#view > .ui-block--dark { background: var(--color-1); color: var(--color-2); }
+.ui-hero :focus-visible, .ui-block--dark :focus-visible { outline-color: var(--color-2); }
+.ui-action { display: grid; gap: 0.625rem; justify-items: start; }
 button:disabled { opacity: 0.7; cursor: progress; }
-.ui-note { min-height: 1.4em; font: 500 0.9375rem/1.4 var(--font-1); }
+.ui-note { font: 500 0.9375rem/1.4 var(--font-1); }
 .ui-note:empty { display: none; }
 .ui-note--bad { padding: 0.625rem 0.875rem; border-radius: 0.875rem; background: #7a1f16; color: #fff; }
 .ui-quiet { min-height: 3.25rem; padding: 0.875rem 1.625rem; border: 0.0625rem solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--radius-3); background: transparent; font: 600 1rem/1.2 var(--font-1); cursor: pointer; }
-.ui-text { min-height: 2.75rem; padding: 0 0.5rem; border: 0; background: none; font: 600 0.8125rem/1.2 var(--font-1); text-decoration: underline; cursor: pointer; }
-.ui-pair { display: grid; gap: 0.75rem; }
-.ui-list { display: grid; gap: 0.5rem; }
-.ui-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 1rem; border-radius: 1rem; background: var(--color-2); text-decoration: none; overflow-wrap: anywhere; }
-.ui-tag { padding: 0.375rem 0.75rem; border-radius: var(--radius-3); background: color-mix(in srgb, var(--color-1) 10%, transparent); font: 600 0.8125rem/1.25 var(--font-1); }
-.ui-tag--wait { background: var(--color-7); }
-.ui-tag--act { background: var(--color-4); }
-.ui-choice { margin: 0 0 1rem; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.ui-choice legend { margin-bottom: 0.5rem; padding: 0; }
+.ui-hero--photo .ui-quiet { background: color-mix(in srgb, var(--color-6) 60%, transparent); }
+.ui-text { min-height: 2.75rem; padding: 0; border: 0; background: none; font: 600 0.9375rem/1.2 var(--font-1); text-decoration: underline; text-underline-offset: 0.25rem; cursor: pointer; }
+.ui-pair { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: start; }
+.ui-list { display: grid; }
+.ui-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; min-height: 4.5rem; padding-block: 1rem; border-top: 0.0625rem solid color-mix(in srgb, currentColor 18%, transparent); text-decoration: none; overflow-wrap: anywhere; }
+.ui-tag { padding: 0.5rem 0.875rem; border-radius: var(--radius-3); background: color-mix(in srgb, currentColor 14%, transparent); font: 600 0.875rem/1.2 var(--font-1); }
+.ui-tag--wait { background: var(--color-7); color: var(--color-1); }
+.ui-tag--act { background: var(--color-4); color: var(--color-1); }
+.ui-choice { margin: 0 0 1.25rem; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ui-choice legend { margin-bottom: 0.625rem; padding: 0; }
 .ui-choice input { position: absolute; opacity: 0; }
-.ui-choice span { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.125rem; border: 0.0625rem solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--radius-3); font: 600 0.9375rem/1 var(--font-1); cursor: pointer; }
+.ui-choice span { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.25rem; border: 0.0625rem solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--radius-3); font: 600 1rem/1 var(--font-1); cursor: pointer; }
 .ui-choice input:checked + span { background: var(--color-1); border-color: var(--color-1); color: var(--color-2); }
-.ui-block--act .ui-choice input:checked + span { background: var(--color-2); border-color: var(--color-2); color: var(--color-1); }
 .ui-choice input:focus-visible + span { outline: 0.1875rem solid currentColor; outline-offset: 0.1875rem; }
-.ui-thread { display: grid; gap: 0.875rem; }
-.ui-thread li { display: grid; gap: 0.25rem; justify-items: start; }
+.ui-thread { display: grid; gap: 0.75rem; }
+.ui-thread li { display: grid; justify-items: start; }
 .ui-thread .ui-mine { justify-items: end; }
-.ui-thread p { box-shadow: none; overflow-wrap: anywhere; white-space: pre-wrap; }
-.ui-sticker { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: 1rem; max-width: 24rem; padding: 0.875rem; border-radius: 1rem; background: #fff; color: #000; }
+.ui-thread .m-caption, .ui-thread .m-caption-2 { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ui-sticker { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: 1rem; max-width: 24rem; padding: 0.875rem; border-radius: 1.25rem; background: #fff; color: #000; box-shadow: var(--shadow-1); rotate: -2deg; }
 .ui-sticker svg { width: 100%; fill: #000; shape-rendering: crispEdges; }
-.ui-sticker figcaption { display: grid; gap: 0.375rem; font: 400 0.9375rem/1.35 var(--font-1); }
-.ui-sticker strong { font-size: 1.25rem; line-height: 1.1; letter-spacing: -0.02em; }
-.ui-sticker--small { grid-template-columns: 1fr; width: min(100%, 17rem); max-width: none; text-align: center; }
-.ui-facts { display: grid; gap: 0.5rem; padding-left: 1.125rem; list-style: disc; }
-.ui-banner { display: grid; gap: 0.5rem; justify-items: start; padding: 1rem 1.25rem; border-radius: 1rem; background: var(--color-7); }
-.ui-more summary { min-height: 2.75rem; display: flex; align-items: center; font: 600 0.9375rem/1.25 var(--font-1); text-decoration: underline; cursor: pointer; }
-.ui-more[open] { display: grid; gap: 0.75rem; }
-.ui-more p { margin-bottom: 1rem; }
-.ui-foot { overflow-wrap: anywhere; }
+.ui-sticker figcaption { display: grid; gap: 0.375rem; font: 400 0.9375rem/1.3 var(--font-1); }
+.ui-sticker strong { font-size: 1.5rem; line-height: 1; letter-spacing: -0.03em; }
+.ui-sticker--small { grid-template-columns: 1fr; width: min(100%, 18rem); text-align: center; rotate: none; }
+.ui-more summary { min-height: 2.75rem; display: flex; align-items: center; font: 600 0.9375rem/1.25 var(--font-1); text-decoration: underline; text-underline-offset: 0.25rem; cursor: pointer; }
+.ui-more[open] { display: grid; gap: 1rem; }
 .ui-cards { display: grid; gap: 1rem; }
+.ui-cards .m-card { gap: 1rem; }
 .ui-answer:empty { display: none; }
-.ui-answer { padding: 0.75rem 1rem; border-radius: 0.875rem; background: var(--color-2); color: var(--color-1); }
+.ui-answer { padding: 0.75rem 1rem; border-radius: 0.875rem; color: var(--color-1); }
 .ui-answer--good { background: var(--color-4); }
 .ui-answer--bad { background: #7a1f16; color: #fff; }
-.ui-story { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 0.0625rem solid color-mix(in srgb, currentColor 18%, transparent); }
-.ui-story ol { display: grid; gap: 0.625rem; padding-left: 1.25rem; list-style: decimal; }
+.ui-story { display: grid; gap: 0.625rem; padding-top: 1.25rem; border-top: 0.0625rem solid color-mix(in srgb, currentColor 18%, transparent); }
+.ui-story ol { display: grid; gap: 0.75rem; }
 .ui-terms { display: grid; gap: 0.25rem; overflow-wrap: anywhere; }
-.ui-terms dt { margin-top: 0.75rem; font-weight: 600; color: var(--color-1); }
-.ui-end { padding: 2rem var(--space-1); background: var(--color-1); color: var(--color-2); }
-.ui-end div { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; max-width: 44rem; margin: 0 auto; }
-@media (min-width: 40rem) { .ui-action > button { width: auto; } .ui-pair, .ui-cards { grid-template-columns: 1fr 1fr; } }
+.ui-terms dt { margin-top: 0.75rem; font-weight: 600; }
+#footer { margin-top: calc(-1 * var(--radius-1)); }
+@media (min-width: 48rem) {
+  .ui-cards { grid-template-columns: 1fr 1fr; }
+  #view > .ui-hero--photo { padding-bottom: 6rem; background: linear-gradient(90deg, var(--color-6) 38%, color-mix(in srgb, var(--color-6) 55%, transparent) 62%, transparent), var(--photo) 100% 40% / 62% auto no-repeat var(--color-6); padding-inline: max(var(--space-1), (100% - 84rem) / 2); }
+  .ui-hero--photo > * { max-width: 34rem; }
+}
 @media print {
   body * { visibility: hidden; }
   .ui-sticker, .ui-sticker * { visibility: visible; }
-  .ui-sticker { position: fixed; top: 1cm; left: 1cm; width: 7cm; grid-template-columns: 2.8cm 1fr; border: 1px dashed #777; }
+  .ui-sticker { position: fixed; top: 1cm; left: 1cm; width: 7cm; grid-template-columns: 2.8cm 1fr; border: 1px dashed #777; box-shadow: none; rotate: none; }
 }
