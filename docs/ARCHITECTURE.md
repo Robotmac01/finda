@@ -1,0 +1,54 @@
+# Architecture
+
+## Parts
+
+| Part | Runs on | Knows |
+|---|---|---|
+| App | The phone's browser | The sticker's secret, the passkey |
+| Worker | Cloudflare | The key that pays fees. No user keys |
+| Mailbox | Cloudflare, one per sticker | Encrypted messages and their times |
+| Contract | Stellar testnet | Sticker public keys, addresses, amounts, deadlines |
+
+## A sticker is a key
+
+The app makes 32 random bytes. They become an Ed25519 key pair. The secret half goes in the QR code, after the `#` in the link. The public half is stored in the contract. Whoever holds the sticker can sign, and the contract can check.
+
+## The life of a reward
+
+1. **Register.** The sticker signs the owner's address. The contract stores the owner.
+2. **Lock.** The owner approves with a fingerprint. The money moves into the contract. The owner picks a time limit from one minute to 30 days.
+3. **Claim.** The finder scans. The sticker signs the finder's address and the case number. The time limit starts.
+4. **End.** One of these:
+   - The owner pays the finder.
+   - The finder gives up the claim, and the owner gets the money back.
+   - The time runs out, and anyone can send the money to charity.
+   - Nobody claimed, and the owner takes it back.
+
+An owner can lock a new reward once the last one is claimed, so a false claim does not block the real finder.
+
+## How an action reaches Stellar
+
+1. The app asks the contract what would happen. If the contract refuses, the person sees why, and nothing is sent.
+2. The passkey approves the action.
+3. The app sends the action to `/api/relay`.
+4. The Worker reads the action, checks that it is one of Finda's, and signs as the account that pays the fee.
+5. The Worker sends it, waits for the network, and answers.
+
+The Worker writes Stellar's binary format by hand in `api/xdr.js`, to stay small. The tests read every result back with the official SDK.
+
+## Accounts
+
+Accounts are smart contracts from OpenZeppelin, made through `smart-account-kit` 0.11.1. We use code that its authors published on testnet:
+
+- Account code: `c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1`
+- Passkey checker: `CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F`
+
+## Messages
+
+The app makes an AES-256-GCM key from the sticker's secret with HKDF. Messages are encrypted on the phone and signed by the sticker. The Worker checks the signature, so only someone with the sticker can write. It keeps the last 100.
+
+## Publishing
+
+GitHub builds the site and sends it to the Worker. GitHub signs a short token that names this repository, branch and workflow, and the Worker checks it. No password is stored. The Worker's own code is uploaded separately, with the settings in `wrangler.json`.
+
+When testnet is reset, run the `site` workflow with **contract** ticked. It builds the contract, deploys it, runs the four endings again and publishes the new addresses. Then update `deployment.json` here.

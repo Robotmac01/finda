@@ -1,0 +1,49 @@
+# Security
+
+Finda runs on Stellar testnet with test money. Nobody outside the project has audited it. Do not use it with real money.
+
+## What the contract guarantees
+
+| Rule | Test in `contracts/finda/src/test.rs` |
+|---|---|
+| Only someone holding the sticker can register it or claim | `registering_needs_the_sticker`, `a_claim_needs_the_sticker` |
+| A claim names its finder, so copying it gains nothing | `a_claim_cannot_be_copied_by_someone_else` |
+| After a claim, the owner cannot take the reward back | `an_owner_cannot_take_a_claimed_reward_back` |
+| The owner can pay only the person who claimed | `an_owner_cannot_pay_someone_who_did_not_claim` |
+| The reward goes to charity only after the deadline | `an_unsettled_reward_goes_to_charity_only_after_the_deadline` |
+| A reward leaves the contract once | `a_reward_is_paid_once` |
+
+The contract has no admin and cannot be upgraded. The list of charities is fixed when it is deployed.
+
+## What the server can and cannot do
+
+- It pays fees. It cannot move anyone's money, because each action needs its owner's fingerprint or the sticker's signature.
+- It pays only for Finda's own actions, up to a maximum fee, with a limit of 60 requests a minute from one address.
+- It stores messages it cannot read. The key is in the sticker's link after the `#`, and browsers do not send that part to a server.
+- If it goes offline, the app stops. The money stays in the contract, and anyone can still call the contract directly.
+
+## What can go wrong
+
+- **A false claim.** Anyone who sees the QR code can claim without having the item. The owner then has the reward locked until the deadline, when it goes to charity. The owner can lock another reward for the real finder. Keep stickers where they are not easily photographed.
+- **An owner who does not pay.** The finder gets nothing, but the owner loses the money too.
+- **Messages.** Anyone who has scanned the sticker can read its messages. Do not write home addresses.
+- **A lost phone.** The passkey is the account. If it is not backed up by the phone's maker, the account cannot be recovered. The sticker's secret is also kept in the browser.
+- **What the public can see.** The public half of each sticker, account addresses, amounts and times are on Stellar. The name of the item is not.
+- **Our server** sees IP addresses, and when messages are sent.
+
+## Checks we ran
+
+- 22 contract tests and 26 server and app tests.
+- A browser test of the full journey on the live site, with a virtual fingerprint reader.
+- Four attempts to cheat against the live contract. They can be repeated at `/proof`.
+- A search of the files and the git history for keys.
+
+## What we did not check
+
+- We did not audit `smart-account-kit` or the OpenZeppelin account contract. The kit's authors say it is not audited.
+- We did not test on many real phones. The browser test uses Chrome.
+- We did not test heavy use.
+
+## Report a problem
+
+Open an issue on this repository. Leave out private details.
