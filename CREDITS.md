@@ -2,7 +2,7 @@
 
 **Design:** Linea by 8B, from 21st.dev, MIT license. See [web/LINEA-LICENSE](web/LINEA-LICENSE). The layout and motion are Linea's. We changed the words and most of the photos.
 
-**App screens:** the layout takes ideas from [Wallet Card](https://21st.dev/@my/components/wallet-card) and [Bottom Menu](https://21st.dev/@0xUrvish/components/bottom-menu) on 21st.dev. No code was copied. Icons are based on Lucide, ISC license.
+**App screens:** the layout takes ideas from [Welcome Screen](https://21st.dev/@ravikatiyar162/components/onboarding-welcome-screen), [Wallet Card](https://21st.dev/@my/components/wallet-card) and [Bottom Menu](https://21st.dev/@0xUrvish/components/bottom-menu) on 21st.dev. No code was copied. The sticker faces are our own. Icons are based on Lucide, ISC license.
 
 **Font:** Host Grotesk, SIL Open Font License.
 

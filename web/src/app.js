@@ -26,14 +26,26 @@ const shelf = {
 const link = (sticker) => `${location.origin}/t#${sticker.secret}`;
 const go = (hash) => { if (location.hash === hash || (hash === "#" && !location.hash)) route(); else location.hash = hash; };
 
-const PHOTO = "https://images.unsplash.com/photo-1760909148912-1f3f45ab3f5c?w=1200&q=75&auto=format&fit=crop";
+const PHOTO = "https://images.unsplash.com/photo-1760909148912-1f3f45ab3f5c?w=900&h=1000&q=75&auto=format&fit=crop&crop=bottom";
 
 function welcome() {
   document.querySelector("#top").replaceChildren(brand);
   tabs.hidden = true;
-  show(el("section", { class: "ui-hero ui-hero--photo", style: `--photo:url(${PHOTO})` },
-    el("h1", { class: "m-text-2" }, "Label it before you lose it."),
-    el("p", { class: "m-text-4" }, "No password. Just your fingerprint."),
+  const art = el("div", { class: "hello-face" });
+  let look = 2;
+  const draw = () => art.replaceChildren(el("div", { class: "face" }, face(location.origin, look)));
+  draw();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const timer = setInterval(() => {
+      if (!art.isConnected) return clearInterval(timer);
+      look = (look + 1) % LOOKS.length;
+      draw();
+    }, 3500);
+  }
+  show(el("section", { class: "hello" },
+    el("div", { class: "hello-top" }, el("img", { src: PHOTO, alt: "A yellow backpack left alone on a station bench" }), art),
+    el("h1", {}, "Label it before you lose it."),
+    el("p", {}, "No password. Just your fingerprint."),
     action("Create my account", "Creating", async (say) => {
       say("Follow the prompt on your phone.");
       me = await create("owner");
@@ -41,7 +53,7 @@ function welcome() {
       await gift(me).catch(console.warn);
       go("#");
     }),
-    action("I have an account", "Opening", async () => { me = await signIn("owner"); go("#"); }, "ui-quiet")));
+    action("I have an account", "Opening", async () => { me = await signIn("owner"); go("#"); }, "ui-text")));
 }
 
 const round = (name, label, href) => el("a", { class: "dash-act", href }, el("span", {}, icon(name)), label);
