@@ -1,5 +1,5 @@
 // Talks to the Finda contract on Stellar testnet.
-import { Networks, contract, rpc } from "@stellar/stellar-sdk";
+import { Asset, Networks, contract, rpc } from "@stellar/stellar-sdk";
 
 export const RPC_URL = "https://soroban-testnet.stellar.org";
 export const NETWORK = Networks.TESTNET;
@@ -47,7 +47,7 @@ export async function lookCase(tag, number) {
 
 export async function balance(address) {
   const { live, server } = await connect();
-  const { balanceEntry } = await server.getSACBalance(address, live.token, NETWORK);
+  const { balanceEntry } = await server.getSACBalance(address, new Asset(...live.asset.split(":")), NETWORK);
   return BigInt(balanceEntry?.amount ?? 0);
 }
 
