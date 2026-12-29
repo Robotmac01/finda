@@ -51,6 +51,10 @@ try {
     await page.getByRole("button", { name: "Make its sticker" }).click();
     await page.getByRole("button", { name: "Lock the reward" }).waitFor();
   });
+  await step("The sticker takes another mood", async () => {
+    await page.getByText("Hopeful", { exact: true }).click();
+    await page.getByRole("img", { name: "Take me home?" }).waitFor();
+  });
   await shot(page, "sticker");
   await step("A reward is locked", async () => {
     await page.getByText("1 minute", { exact: true }).click();

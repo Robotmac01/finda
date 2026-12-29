@@ -42,6 +42,7 @@ It is for anyone who carries keys, a bag, a laptop or a wallet.
 |---|---|
 | Lock, claim, pay, cancel, give up, donate | [contracts/finda/src/lib.rs](contracts/finda/src/lib.rs) |
 | Sticker that is a key, so only someone holding it can claim | [web/src/sticker.js](web/src/sticker.js) |
+| Four sticker faces, to print or save as a picture | [web/src/face.js](web/src/face.js) |
 | Account made with a fingerprint | [web/src/wallet.js](web/src/wallet.js) |
 | No network fees for anyone | [api/sponsor.js](api/sponsor.js) |
 | Private messages between finder and owner | [web/src/mail.js](web/src/mail.js), [api/mailbox.js](api/mailbox.js) |

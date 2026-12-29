@@ -2,7 +2,7 @@ import { balance, connect, explorer, look } from "./chain.js";
 import { action, el, money, plain, short, show, when } from "./dom.js";
 import { icon, kindOf } from "./icons.js";
 import { readMail, writeMail } from "./mail.js";
-import { qr } from "./qr.js";
+import { LOOKS, face, picture } from "./face.js";
 import { newSecret, openSticker, fromHex } from "./sticker.js";
 import { thread } from "./thread.js";
 import { approve, create, current, gift, signIn, signOut } from "./wallet.js";
@@ -16,7 +16,12 @@ const day = (seconds) => new Date(Number(seconds) * 1000).toLocaleDateString(und
 
 const shelf = {
   all() { try { return JSON.parse(localStorage.getItem("finda:things")) ?? []; } catch { return []; } },
-  add(thing) { localStorage.setItem("finda:things", JSON.stringify([...this.all().filter(({ secret }) => secret !== thing.secret), thing])); },
+  add(thing) {
+    const things = this.all();
+    const at = things.findIndex(({ secret }) => secret === thing.secret);
+    things.splice(at < 0 ? things.length : at, 1, thing);
+    localStorage.setItem("finda:things", JSON.stringify(things));
+  },
 };
 const link = (sticker) => `${location.origin}/t#${sticker.secret}`;
 const go = (hash) => { if (location.hash === hash || (hash === "#" && !location.hash)) route(); else location.hash = hash; };
@@ -135,13 +140,30 @@ async function thing(id) {
     latest?.status === "Claimed" ? claimed(sticker, latest, refresh) : latest?.status === "Open" ? open(sticker, latest, refresh)
       : el("section", { class: "ui-block ui-block--warm" }, el("h2", { class: "m-text-3" }, "Lost it?"), lost(sticker, refresh)),
     talk,
-    el("section", { class: "ui-block" },
-      el("h2", { class: "m-text-3" }, "Sticker"),
-      el("figure", { class: "ui-sticker" }, qr(link(sticker), "QR code for this sticker"), el("figcaption", {}, el("strong", {}, "Found me?"), el("span", {}, "Scan to return me."))),
-      el("div", { class: "ui-pair" },
-        el("button", { class: "m-btn-2", type: "button", onclick: () => print() }, "Print"),
-        action("Copy link", "Copying", async (say) => { await navigator.clipboard.writeText(link(sticker)); say("Copied. Keep it private."); }, "ui-quiet")),
-      el("p", { class: "m-text-8" }, "Keep a copy in case you lose this phone.")));
+    stickerCard(kept, sticker));
+}
+
+function stickerCard(kept, sticker) {
+  const art = el("div", { class: "face", id: "sticker" });
+  const draw = (look) => art.replaceChildren(face(link(sticker), look));
+  // Until somebody chooses, each sticker gets a face from its own number.
+  const chosen = LOOKS[kept.look] ? kept.look : parseInt(sticker.id[0], 16) % LOOKS.length;
+  draw(chosen);
+  return el("section", { class: "ui-block" },
+    el("h2", { class: "m-text-3" }, "Sticker"),
+    art,
+    el("fieldset", { class: "face-pick" }, el("legend", {}, "Pick its mood"), LOOKS.map(({ name, color }, look) =>
+      el("label", {}, el("input", { type: "radio", name: "look", checked: look === chosen, onchange: () => { draw(look); shelf.add({ ...kept, look }); } }), el("span", { style: `background:${color}` }), name))),
+    el("div", { class: "ui-pair" },
+      action("Save picture", "Saving", async (say) => {
+        const file = URL.createObjectURL(await picture(art.firstChild));
+        el("a", { href: file, download: `Finda ${kept.name.replace(/[^\p{L}\p{N} _-]/gu, "")}.png` }).click();
+        setTimeout(() => URL.revokeObjectURL(file), 10_000);
+        say("Saved. Print it about 5 cm wide.");
+      }, "m-btn-2"),
+      el("button", { class: "ui-quiet", type: "button", onclick: () => print() }, "Print"),
+      action("Copy link", "Copying", async (say) => { await navigator.clipboard.writeText(link(sticker)); say("Copied. Keep it private."); }, "ui-quiet")),
+    el("p", { class: "m-text-8" }, "Keep a copy in case you lose this phone."));
 }
 
 const notice = (title, text) => show(el("section", { class: "ui-hero" }, el("h1", { class: "m-text-2" }, title), text && el("p", { class: "m-text-4" }, text), el("a", { class: "m-btn", href: "/app" }, "My things")));
