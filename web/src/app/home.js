@@ -3,6 +3,7 @@ import { balance, explorer } from "../chain.js";
 import { action, el, money, show } from "../dom.js";
 import { icon } from "../icons.js";
 import { gift } from "../wallet.js";
+import { alertCard, keepListening } from "./alerts.js";
 import { frame, row, tile } from "./frame.js";
 import { go, last, load, session } from "./session.js";
 import { mark, watch } from "./watch.js";
@@ -22,11 +23,13 @@ export async function home() {
     purse,
     found.map(({ name, sticker, state }) => el("a", { class: "dash-alert", href: `#thing=${sticker.id}` },
       tile(name), el("span", { class: "dash-name" }, el("strong", {}, `${name} was found`), el("small", {}, `Pay ${money(state.latest.reward)} when you have it`)), icon("next"))),
+    things.length > 0 && alertCard(home),
     el("section", { class: "dash-things" },
       el("h2", {}, "My things", things.length > 0 && el("small", {}, String(things.length))),
       things.length ? el("ul", { class: "dash-list" }, things.map(row))
         : el("div", { class: "dash-empty" }, el("div", {}, ["keys", "bag", "wallet"].map((name) => el("span", { class: "dash-tile" }, icon(name)))),
           el("p", {}, "Nothing labelled yet."), el("a", { class: "m-btn-2", href: "#add" }, "Add your first thing"))));
+  keepListening();
   const marks = (all) => all.map(({ state }) => mark(state)).join();
   watch(purse, marks(things), async () => marks(await load()), async () => { await home(); last.save(); });
 }

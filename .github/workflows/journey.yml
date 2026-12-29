@@ -26,6 +26,9 @@ jobs:
           echo "SITE_URL=http://localhost:8787" >> "$GITHUB_ENV"
       - run: node e2e/journey.mjs
       - run: node e2e/judge.mjs
+      - if: ${{ !cancelled() }}
+        name: The five extras, in real Chrome
+        run: xvfb-run -a node e2e/extras.mjs
       - if: ${{ !cancelled() && !inputs.local }}
         name: Keep the screenshots on their own branch
         run: |

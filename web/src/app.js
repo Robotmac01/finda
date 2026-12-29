@@ -2,13 +2,14 @@
 import { action, el, plain, show } from "./dom.js";
 import { add } from "./app/add.js";
 import { home, lostPage } from "./app/home.js";
+import { posterPage } from "./app/poster.js";
 import { payPage, restore } from "./app/pay.js";
 import { last, session } from "./app/session.js";
 import { thing } from "./app/thing.js";
 import { welcome } from "./app/welcome.js";
 import { current } from "./wallet.js";
 
-const SCREENS = { add, lost: lostPage, thing, pay: payPage, restore };
+const SCREENS = { add, lost: lostPage, thing, pay: payPage, poster: posterPage, restore };
 
 async function route(event) {
   document.documentElement.classList.add("is-loading");

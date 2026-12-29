@@ -19,6 +19,12 @@ const JS = "text/javascript; charset=utf-8", CSS = "text/css; charset=utf-8", HT
 const font = asset("host.woff2", "font/woff2", readFileSync("node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2"));
 const icon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1b1411"/><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M46 20A20 20 0 1 0 52 34" stroke="#faf5f0"/><path d="M22 32l10 10L56 16" stroke="#33cc7a"/></g></svg>');
 
+// Lets the app live on a home screen, which iPhones need before they allow alerts.
+const icon192 = asset("icon.png", "image/png", readFileSync("web/src/icon-192.png")), icon512 = asset("icon.png", "image/png", readFileSync("web/src/icon-512.png"));
+files.set("manifest.json", { type: "application/manifest+json", content: JSON.stringify({ name: "Finda", short_name: "Finda", start_url: "/app", scope: "/", display: "standalone", background_color: "#faf5f0", theme_color: "#faf5f0",
+  icons: [[icon192, "192x192"], [icon512, "512x512"]].map(([file, sizes]) => ({ src: `/a/${file}`, sizes, type: "image/png" })) }) });
+files.set("sw.js", { type: JS, content: fill(src("sw.js"), { icon192 }) });
+
 // The app's screens reuse the landing page's own colours, type and buttons.
 const stellar = src("stellar.svg").replace(/<title>.*?<\/title>/, "").replace('role="img"', 'aria-hidden="true" style="display:inline-block;width:1.15em;height:1.15em;margin:0;fill:currentColor;stroke:none;vertical-align:-.2em"');
 const landing = src("index.html").replaceAll("{{stellar}}", stellar);
@@ -31,7 +37,7 @@ const face = `@font-face { font-family: "Host Grotesk"; src: url(/a/${font}) for
 const css = asset("app.css", CSS, [face, ...["layers", "tokens", "base", "system", "layout", "section:nav", "section:footer"].map(part), src("ui.css")].join("\n"));
 
 const bundle = await build({
-  entryPoints: ["app", "found", "proof"].map((name) => `web/src/${name}.js`), outdir: "web/dist/a", entryNames: "[name].[hash]", chunkNames: "shared.[hash]",
+  entryPoints: ["app", "found", "proof", "lost"].map((name) => `web/src/${name}.js`), outdir: "web/dist/a", entryNames: "[name].[hash]", chunkNames: "shared.[hash]",
   bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", platform: "browser", write: false, metafile: true, loader: { ".svg": "text" }, legalComments: "none",
 });
 const scripts = {};
@@ -65,9 +71,10 @@ const ahead = (script) => {
   return [...[...wanted].map((name) => `<link rel="modulepreload" href="/a/${name}">`),
     '<link rel="preload" href="/deployment.json" as="fetch" crossorigin>', '<link rel="preconnect" href="https://soroban-testnet.stellar.org" crossorigin>'].join("\n");
 };
-const page = (file, values, shell = "shell.html") => files.set(file, { type: HTML, content: fill(src(shell), { mark, early, ahead: ahead(values.script), loader: fill(src("loader.html"), values), font, icon, css, nav, gate, header, footer, robots: "index", ...values }) });
+const page = (file, values, shell = "shell.html") => files.set(file, { type: HTML, content: fill(src(shell), { icon192, mark, early, ahead: ahead(values.script), loader: fill(src("loader.html"), values), font, icon, css, nav, gate, header, footer, robots: "index", ...values }) });
 page("app.html", { title: "My things: Finda", description: "Stickers and rewards for your things.", wait: "Finding your things", script: scripts.app }, "app.html");
 page("sticker.html", { title: "You found something: Finda", description: "Return it and get the reward.", robots: "noindex", wait: "Checking the sticker", script: scripts.found });
+page("lost.html", { title: "Lost, with a reward: Finda", description: "Check that the reward is real.", robots: "noindex", wait: "Checking the reward", script: scripts.lost });
 page("proof.html", { title: "Try to cheat it: Finda", description: "Test Finda's contract on Stellar testnet.", wait: "Asking Stellar", script: scripts.proof });
 files.set("404.html", { type: HTML, content: fill(src("404.html"), { css }) });
 

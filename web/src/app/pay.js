@@ -1,7 +1,7 @@
 // Pays a finder, and brings a sticker back after a change of phone.
 import { look } from "../chain.js";
 import { action, el, money, short, show, told } from "../dom.js";
-import { readMail } from "../mail.js";
+import { readMail, sendReceipt } from "../mail.js";
 import { fromHex, openSticker } from "../sticker.js";
 import { approve } from "../wallet.js";
 import { frame, notice } from "./frame.js";
@@ -22,7 +22,8 @@ export async function payPage(text) {
     el("h1", { class: "m-text-2" }, `Pay ${money(latest.reward)}?`),
     el("p", { class: "m-text-4" }, `To finder ${short(finder)}. Check that you have it first.`),
     action(`Pay ${money(latest.reward)}`, "Paying", async () => {
-      await approve("owner", "pay", { tag: fromHex(id), case: latest.number, finder });
+      const hash = await approve("owner", "pay", { tag: fromHex(id), case: latest.number, finder });
+      if (kept) await sendReceipt(openSticker(kept.secret), latest.number, hash);
       go(kept ? `#thing=${id}` : "#");
     })));
 }

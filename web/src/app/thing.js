@@ -1,6 +1,7 @@
 // One thing: whether it is lost, its reward, its messages and its sticker.
 import { balance, look } from "../chain.js";
 import { action, el, money, short, show, told, when } from "../dom.js";
+import { sendReceipt } from "../mail.js";
 import { openSticker } from "../sticker.js";
 import { thread } from "../thread.js";
 import { approve } from "../wallet.js";
@@ -52,10 +53,11 @@ function lost(sticker, refresh) {
 const open = (sticker, latest, refresh) => el("section", { class: "ui-block ui-block--warm" },
   el("h2", { class: "m-text-3" }, `${money(latest.reward)} is waiting.`),
   el("p", { class: "m-text-4" }, "The finder sees it when they scan."),
-  action("I found it myself", "Returning your money", async () => { await approve("owner", "cancel", { tag: sticker.tag, case: latest.number }); await refresh(); }, "m-btn-2"));
+  el("div", { class: "ui-pair" }, el("a", { class: "m-btn-2", href: `#poster=${sticker.id}` }, "Make a lost poster"),
+    action("I found it myself", "Returning your money", async () => { await approve("owner", "cancel", { tag: sticker.tag, case: latest.number }); await refresh(); }, "ui-quiet")));
 
 const claimed = (sticker, latest, refresh) => el("section", { class: "ui-block ui-block--act" },
   el("h2", { class: "m-text-3" }, "Someone has it."),
   el("p", { class: "m-text-4" }, `Finder ${short(latest.finder)}. Pay when it is in your hands, before ${when(latest.deadline)}.`),
-  action(`Pay ${money(latest.reward)}`, "Paying", async () => { await approve("owner", "pay", { tag: sticker.tag, case: latest.number, finder: latest.finder }); await refresh(); }, "m-btn-2"),
+  action(`Pay ${money(latest.reward)}`, "Paying", async () => { const hash = await approve("owner", "pay", { tag: sticker.tag, case: latest.number, finder: latest.finder }); await sendReceipt(sticker, latest.number, hash); await refresh(); }, "m-btn-2"),
   el("details", { class: "ui-more" }, el("summary", {}, "This claim is false"), el("p", {}, "Lock another reward for the real finder. This one stays locked."), lost(sticker, refresh)));

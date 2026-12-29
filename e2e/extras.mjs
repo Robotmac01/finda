@@ -1,0 +1,105 @@
+// Uses alerts, the talking sticker, the poster, places and the finder's card on the live site.
+// It needs real Chrome with a screen, because only that can receive alerts: xvfb-run node e2e/extras.mjs
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { chromium } from "playwright";
+import { fingerprint } from "./fingerprint.mjs";
+
+const SITE = process.env.SITE_URL ?? "https://finda.mobin-api.workers.dev";
+mkdirSync("e2e/shots", { recursive: true });
+const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "finda-")), {
+  channel: "chrome", headless: false, viewport: { width: 390, height: 844 }, geolocation: { latitude: 6.60184, longitude: 3.35149 },
+  permissions: ["notifications", "geolocation", "clipboard-read", "clipboard-write"],
+});
+context.setDefaultTimeout(90_000);
+const problems = [];
+const tab = async () => { const page = await context.newPage(); page.on("pageerror", (error) => problems.push(String(error))); page.on("console", (m) => { if (m.type() === "error") console.log("  [error]", m.text().slice(0, 200)); }); await fingerprint(page); return page; };
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const shot = (page, name) => page.screenshot({ path: `e2e/shots/extra-${name}.png` });
+const picture = async (page, name) => writeFileSync(`e2e/shots/${name}.png`, Buffer.from(await page.locator("img.poster").evaluate(async (image) => [...new Uint8Array(await (await fetch(image.src)).arrayBuffer())])));
+const expect = (truth, what) => { if (!truth) throw new Error(what); };
+
+try {
+  const owner = await tab();
+  await owner.goto(`${SITE}/app`);
+  await button(owner, "Create my account").click();
+  await owner.getByRole("heading", { name: "$20" }).waitFor();
+  await owner.getByRole("link", { name: "Add your first thing" }).click();
+  await owner.getByLabel("What is it?").fill("Red umbrella");
+  await button(owner, "Make its sticker").click();
+  await button(owner, "Lock the reward").waitFor();
+  const item = owner.url();
+  await owner.getByText("Sneaky", { exact: true }).click();
+  await button(owner, "Copy link").click();
+  await owner.getByText("Copied.").waitFor();
+  const link = await owner.evaluate(() => navigator.clipboard.readText());
+  expect(/#[\w-]{43}\.1$/.test(link), "The sticker's link should carry its mood");
+  await owner.goto(`${SITE}/app`);
+  await shot(owner, "alerts");
+  await button(owner, "Turn on alerts").click();
+  await button(owner, "Turn on alerts").waitFor({ state: "detached" });
+  console.log("ok  Alerts are on");
+
+  await owner.goto(item);
+  await button(owner, "Lock the reward").click();
+  await owner.getByRole("link", { name: "Make a lost poster" }).click();
+  await owner.getByLabel("Last seen").fill("Ikeja bus stop, Monday");
+  await owner.waitForTimeout(1000);
+  await picture(owner, "poster");
+  await button(owner, "Copy link").click();
+  await owner.getByText("Safe to post anywhere").waitFor();
+  const poster = await owner.evaluate(() => navigator.clipboard.readText());
+  const secret = link.split("#")[1].split(".")[0];
+  expect(poster.includes("/lost#") && !poster.includes(secret), "The poster must not hold the sticker's key");
+  const stranger = await tab();
+  await stranger.goto(poster);
+  await stranger.getByText("Red umbrella").waitFor();
+  await stranger.getByRole("heading", { name: "$5 to bring it back." }).waitFor();
+  expect(await button(stranger, "Claim it").count() === 0, "A poster must not offer a claim");
+  await shot(stranger, "lost");
+  console.log("ok  The poster shows the reward, and cannot claim it");
+
+  const finder = await tab();
+  await finder.goto(link);
+  await finder.getByText("Psst. You found me. Play it cool.").waitFor();
+  await finder.getByLabel("Hear it talk").click();
+  await finder.locator(".is-talking").waitFor();
+  await finder.getByLabel("Hear it talk").click();
+  await finder.getByText("There is $5 for you, and nobody can take it back.").waitFor();
+  await shot(finder, "talking");
+  console.log("ok  The sticker talks, in the mood its owner picked");
+
+  await button(finder, "Claim it").click();
+  await finder.getByText("$5 is yours when you meet.").waitFor();
+  const from = Date.now();
+  let alerts = [];
+  while (!alerts.length && Date.now() - from < 60_000) {
+    await owner.waitForTimeout(500);
+    alerts = await owner.evaluate(async () => (await (await navigator.serviceWorker.getRegistration()).getNotifications()).map(({ title, body }) => `${title} ${body}`));
+  }
+  expect(alerts.length === 1, "The owner's phone was not rung");
+  console.log(`ok  The owner's phone rang ${((Date.now() - from) / 1000).toFixed(1)} s after the claim: ${alerts[0]}`);
+
+  await button(finder, "Share my spot").click();
+  await finder.getByRole("link", { name: "Open this place in Maps" }).waitFor();
+  await owner.goto(item);
+  const place = await owner.getByRole("link", { name: "Open this place in Maps" }).getAttribute("href");
+  expect(place.endsWith("query=6.6018,3.3515"), `Wrong place: ${place}`);
+  console.log("ok  The finder's place reaches the owner");
+
+  await button(owner, "Pay $5").click();
+  await owner.getByText("Returned", { exact: true }).waitFor();
+  await finder.bringToFront();
+  await finder.getByText("$5 is yours.").waitFor();
+  await finder.locator("img.poster").evaluate((image) => image.decode());
+  await shot(finder, "card");
+  await picture(finder, "card");
+  expect(/\/tx\/[0-9a-f]{64}$/.test(await finder.getByRole("link", { name: "See it on Stellar" }).getAttribute("href")), "The card should link to the payment");
+  console.log("ok  The finder has a card that links to the payment");
+  if (problems.length) throw new Error(`Errors on the page: ${problems.join("; ")}`);
+  console.log("All five extras work.");
+} catch (error) {
+  for (const [i, page] of context.pages().entries()) await page.screenshot({ path: `e2e/shots/extra-failed-${i}.png` }).catch(() => {});
+  throw error;
+} finally { await context.close(); }

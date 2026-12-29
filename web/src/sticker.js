@@ -11,6 +11,12 @@ const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 
 export const newSecret = () => base64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
+/** What follows the # in a sticker's link: its secret, then its mood. Older stickers have no mood. */
+export function readLink(hash) {
+  const [secret, mood] = hash.replace(/^#/, "").split(".");
+  return { secret, mood: /^\d$/.test(mood ?? "") ? Number(mood) : undefined };
+}
+
 /** Opens a sticker from the text after the # in its link. Returns null if it is not one. */
 export function openSticker(secret) {
   if (!/^[\w-]{43}$/.test(secret ?? "")) return null;
@@ -31,6 +37,8 @@ export function openSticker(secret) {
       new DataView(count.buffer).setUint32(0, number);
       return pair.sign(join(words.encode("finda:found"), address(contract), count, address(finder)));
     },
+    /** Asks for alerts about this sticker on one phone. */
+    alertProof: (endpoint) => base64(pair.sign(words.encode(`finda:alert${endpoint}`))),
     /** Encrypts a message so that only people with the sticker can read it. */
     seal: async (message) => {
       const iv = crypto.getRandomValues(new Uint8Array(12));
