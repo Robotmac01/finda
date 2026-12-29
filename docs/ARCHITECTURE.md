@@ -53,7 +53,7 @@ The finder's or owner's place is sent as a message too. After a payment, the own
 
 1. The owner turns alerts on. The browser gives the app an address at its maker's push service.
 2. The sticker signs that address, and the Worker stores it with that sticker. Only the push services of Google, Apple, Mozilla and Microsoft are accepted.
-3. When a claim succeeds on Stellar, the Worker sends an empty push to each address, signed with a key it made for this.
+3. When a claim succeeds on Stellar, the Worker sends an empty push to each address, signed with a key it made for this. If the push service is busy, it tries up to three times.
 4. The phone shows the alert. The words are already in `web/src/sw.js`.
 
 ## Lost posters

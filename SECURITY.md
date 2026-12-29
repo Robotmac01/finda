@@ -31,7 +31,7 @@ The contract has no admin and cannot be upgraded. The list of charities is fixed
 - **A lost poster** is public. It shows the name of the thing and links it to its public record on Stellar. It holds the public half of the sticker, so it cannot be used to claim.
 - **A blank sticker** belongs to whoever names it first. Keep a printed sheet to yourself until its stickers are used.
 - **A shared place** is encrypted like any message, and rounded to about ten metres. Anyone with the sticker can open it. The map opens on Google Maps, which then sees the place.
-- **Alerts** go through the browser maker's service, such as Google or Apple. They arrive empty, so that service learns the time but not what was found. Five phones can listen to one sticker, and the first ones stay. A finder who has scanned the sticker could also listen.
+- **Alerts** go through the browser maker's service, such as Google or Apple. They arrive empty, so that service learns the time but not what was found. The server tries three times. If all fail, no alert comes, but the app still shows the claim. Five phones can listen to one sticker, and the first ones stay. A finder who has scanned the sticker could also listen.
 - **What the public can see.** The public half of each sticker, account addresses, amounts and times are on Stellar. The name of the item is not, unless its owner shares a poster.
 - **Our server** sees IP addresses, and when messages are sent.
 

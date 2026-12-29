@@ -6,7 +6,7 @@ A QR sticker for your things, with a reward locked on Stellar for whoever brings
 **Video:** [97 seconds on the live site](docs/finda.mp4)  
 **Built for:** Stellar Hacks: Full Orbit
 
-![Four phone screens: the finder meets the talking sticker, the owner picks its mood, a lost poster, and the dashboard when it was found](docs/screens.jpg)
+![Five phone screens: the finder meets the talking sticker, the same page in Yorùbá, a sheet of 12 blank stickers, a lost poster, and the dashboard when it was found](docs/screens.jpg)
 
 ## Check it yourself first
 
