@@ -33,8 +33,11 @@ test("a contract call matches the official SDK, and is described correctly", () 
     const theirs = hostFunction(Operation.invokeContractFunction({ contract: contract(1), function: name, args: [new Address(contract(2)).toScVal(), nativeToScVal(7n, { type: "i128" })] }));
     const ours = X.invoke(contract(1), name, [X.val.address(contract(2)), X.val.i128(7)]);
     same(ours, theirs);
-    assert.deepEqual(X.describe(ours), { type: "call", contract: contract(1), name });
+    assert.deepEqual(X.describe(ours), { type: "call", contract: contract(1), name, tag: null });
   }
+  const sticker = new Uint8Array(32).fill(171);
+  const claim = hostFunction(Operation.invokeContractFunction({ contract: contract(1), function: "found", args: [nativeToScVal(sticker, { type: "bytes" }), nativeToScVal(1, { type: "u32" })] }));
+  assert.equal(X.describe(X.fromBase64(claim.toXdr("base64"))).tag, "ab".repeat(32));
 });
 
 test("a new account is described by the code it runs", () => {

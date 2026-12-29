@@ -49,13 +49,15 @@ export async function network() {
   return { url: `http://127.0.0.1:${server.address().port}`, sent, state, close: () => server.close() };
 }
 
-export async function start(url, live = LIVE) {
-  const names = ["worker.js", "sponsor.js", "mailbox.js", "github.js", "xdr.js"];
+/** `outside` answers for every address but Stellar's stand-in. */
+export async function start(url, live = LIVE, outside) {
+  const names = ["worker.js", "sponsor.js", "mailbox.js", "push.js", "github.js", "xdr.js"];
   const mf = new Miniflare({
     modules: names.map((path) => ({ type: "ESModule", path, contents: readFileSync(new URL(`../${path}`, import.meta.url), "utf8") })),
     modulesRoot: "/", compatibilityDate: "2026-08-01", kvNamespaces: ["SITE"],
     durableObjects: { SPONSOR: { className: "Sponsor", useSQLite: true }, MAILBOX: { className: "Mailbox", useSQLite: true } },
     bindings: { RPC_URL: url, HORIZON_URL: url, FRIENDBOT_URL: url, NETWORK: Networks.TESTNET, WALLET_WASM, POLL_MS: "5", REPOSITORY: "a/b", REPOSITORY_ID: "1" },
+    ...(outside && { outboundService: (request) => (request.url.startsWith(url) ? fetch(request.url, { method: request.method, headers: request.headers, body: request.body, duplex: "half" }) : outside(request)) }),
   });
   const site = await mf.getKVNamespace("SITE");
   if (live) await site.put("deployment.json", JSON.stringify(live));

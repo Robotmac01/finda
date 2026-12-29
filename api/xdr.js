@@ -86,7 +86,10 @@ export function describe(func) {
       const contract = encodeAddress("C", func.slice(8, 40));
       const size = view.getUint32(40);
       if (size > 32) return null;
-      return { type: "call", contract, name: new TextDecoder().decode(func.slice(44, 44 + size)) };
+      const args = 44 + Math.ceil(size / 4) * 4;
+      // Finda's own actions name the sticker first, as 32 bytes.
+      const names = func.length >= args + 44 && view.getUint32(args + 4) === 13 && view.getUint32(args + 8) === 32;
+      return { type: "call", contract, name: new TextDecoder().decode(func.slice(44, 44 + size)), tag: names ? hex(func.slice(args + 12, args + 44)) : null };
     }
     if (kind === 3) {
       // From an account's address, with a salt, running code already on the network.

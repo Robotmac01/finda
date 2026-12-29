@@ -9,6 +9,10 @@ on:
         description: Deploy a new contract to testnet first
         type: boolean
         default: false
+      server:
+        description: Send the server's code for installing, instead of the site
+        type: boolean
+        default: false
 permissions:
   contents: read
   id-token: write
@@ -28,4 +32,7 @@ jobs:
         uses: stellar/stellar-cli@v30.0.1
       - if: inputs.contract
         run: stellar contract build --locked --optimize && npm run deploy:testnet && node scripts/publish.mjs --deployment
-      - run: test ! -f web/build.mjs || npm run build && node scripts/publish.mjs
+      - if: inputs.server
+        run: node scripts/publish.mjs --server
+      - if: ${{ !inputs.server }}
+        run: test ! -f web/build.mjs || npm run build && node scripts/publish.mjs

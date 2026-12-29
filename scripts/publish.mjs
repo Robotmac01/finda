@@ -17,7 +17,12 @@ async function put(name, type, body) {
   console.log(`Published ${name}, ${body.length} bytes`);
 }
 
-if (process.argv.includes("--deployment")) {
+if (process.argv.includes("--server")) {
+  // The server is one bundled file. It waits in the store until the Cloudflare account's owner installs it.
+  const { build } = await import("esbuild");
+  const { outputFiles: [{ contents }] } = await build({ entryPoints: ["api/worker.js"], bundle: true, write: false, format: "esm", target: "es2022", external: ["cloudflare:workers"], legalComments: "none" });
+  await put("a/server.js", "text/javascript; charset=utf-8", gzipSync(contents, { level: 9 }));
+} else if (process.argv.includes("--deployment")) {
   await put("deployment.json", "application/json", readFileSync("deployment.json"));
 } else {
   // Pages go last, so they never point at something that is not there yet.

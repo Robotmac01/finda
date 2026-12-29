@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { makeKey, openHalf, pass } from "./push.js";
 import { encodeAddress, fromBase64, hex, invoke, toBase64, transaction, val } from "./xdr.js";
 
 const GIFT = 200_000_000n; // 20 test dollars, with 7 decimals
@@ -27,6 +28,16 @@ export class Sponsor extends DurableObject {
     }
     return { ...pair, address: encodeAddress("G", pair.open) };
   }
+
+  /** The key that signs alerts. It is made once, because phones remember it. */
+  async pushKey() {
+    const { storage } = this.ctx;
+    let pair = await storage.get("push");
+    if (!pair) await storage.put("push", pair = await makeKey());
+    return pair;
+  }
+  async pushAddress() { return openHalf(await this.pushKey()); }
+  async pushPass(audience, contact) { return pass(await this.pushKey(), audience, contact); }
 
   /** The sponsor's address, topped up from the testnet faucet if it is new or was reset. */
   async address() {

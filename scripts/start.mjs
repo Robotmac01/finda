@@ -21,7 +21,7 @@ export default { async fetch(request, env, ctx) {
 } };`;
 
 const { vars, compatibility_date } = JSON.parse(read("wrangler.json"));
-const names = ["worker.js", "sponsor.js", "mailbox.js", "github.js", "xdr.js"];
+const names = ["worker.js", "sponsor.js", "mailbox.js", "push.js", "github.js", "xdr.js"];
 const mf = new Miniflare({
   host: "localhost", port, compatibilityDate: compatibility_date, modulesRoot: "/",
   modules: [{ type: "ESModule", path: "local.js", contents: local },
