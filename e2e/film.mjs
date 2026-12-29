@@ -136,6 +136,7 @@ try {
   await page.goto(SITE);
   await wait(4500);
 } finally { filming = false; await camera; }
+console.log(`${frames.length} pictures taken`);
 const end = Date.now();
 
 // One picture for each caption, with a clear window where the phone goes.
@@ -152,12 +153,13 @@ for (const [n, { title, text }] of scenes.entries()) {
   await card.screenshot({ path: `${OUT}/card-${n}.png`, omitBackground: true });
 }
 await browser.close();
+console.log("Captions drawn");
 
 const list = (name, items) => writeFileSync(`${OUT}/${name}.txt`, items.map(({ at, file }, n) => `file '${file}'\nduration ${(((items[n + 1]?.at ?? end) - at) / 1000).toFixed(3)}`).join("\n") + `\nfile '${items.at(-1).file}'\n`);
 list("phone", frames);
 list("cards", scenes.map(({ at }, n) => ({ at: n ? at : frames[0].at, file: `card-${n}.png` })));
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-i", `${OUT}/phone.txt`, "-f", "concat", "-i", `${OUT}/cards.txt`, "-filter_complex",
+execFileSync("ffmpeg", ["-y", "-nostdin", "-loglevel", "error", "-stats", "-stats_period", "20", "-f", "concat", "-i", `${OUT}/phone.txt`, "-f", "concat", "-i", `${OUT}/cards.txt`, "-filter_complex",
   `[0:v]fps=30,scale=${PHONE.width}:${PHONE.height}:flags=lanczos,pad=1920:1080:${PHONE.x}:${PHONE.y}[phone];[1:v]fps=30,format=rgba[card];[phone][card]overlay=shortest=1,format=yuv420p[out]`,
-  "-map", "[out]", "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-movflags", "+faststart", `${OUT}/finda.mp4`], { stdio: "inherit" });
+  "-map", "[out]", "-c:v", "libx264", "-crf", "24", "-preset", "medium", "-movflags", "+faststart", `${OUT}/finda.mp4`], { stdio: "inherit" });
 writeFileSync(`${OUT}/scenes.json`, JSON.stringify(scenes.map(({ at, title }) => ({ title, at: (at - frames[0].at) / 1000 }))));
 console.log(`${frames.length} frames, ${((end - frames[0].at) / 1000).toFixed(0)} seconds`);
