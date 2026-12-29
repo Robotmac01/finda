@@ -1,5 +1,5 @@
 // The dashboard, and the list to pick from when something is lost.
-import { balance, explorer } from "../chain.js";
+import { balance } from "../chain.js";
 import { action, el, money, show } from "../dom.js";
 import { icon } from "../icons.js";
 import { gift } from "../wallet.js";
@@ -21,7 +21,7 @@ export async function home() {
     el("p", {}, "Test money"),
     el("h1", {}, money(held)),
     held === 0n && action("Add $20", "Adding", async () => { await gift(session.me); await again(); }),
-    el("div", { class: "dash-acts" }, round("plus", "Add thing", "#add"), round("search", "I lost it", "#lost"), round("clock", "Activity", explorer("contract", session.me))));
+    el("div", { class: "dash-acts" }, round("plus", "Add thing", "#add"), round("search", "I lost it", "#lost"), round("clock", "History", "#history")));
   show(
     purse,
     found.map(({ name, sticker, state }) => el("a", { class: "dash-alert", href: `#thing=${sticker.id}` },

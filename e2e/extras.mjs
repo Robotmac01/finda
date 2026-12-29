@@ -109,6 +109,14 @@ try {
   expect(/\/tx\/[0-9a-f]{64}$/.test(await finder.getByRole("link", { name: "See it on Stellar" }).getAttribute("href")), "The card should link to the payment");
   console.log("ok  The finder has a card that links to the payment");
 
+  await owner.goto(`${SITE}/app#history`);
+  await owner.reload();
+  await owner.getByText("Returned. You paid $5").waitFor();
+  const proof = await owner.getByRole("link", { name: "See the payment on Stellar" }).getAttribute("href");
+  expect(/\/tx\/[0-9a-f]{64}$/.test(proof), "The history should link to the payment");
+  await shot(owner, "history");
+  console.log("ok  The history shows the reward and links to its payment");
+
   // Somebody new, in another browser, who was given a sheet of stickers.
   elsewhere = await chromium.launch({ channel: "chrome", headless: false });
   const people = await elsewhere.newContext({ viewport: { width: 390, height: 844 } });

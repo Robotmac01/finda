@@ -55,6 +55,7 @@ It is for anyone who carries keys, a bag, a laptop or a wallet.
 | No network fees for anyone | [api/sponsor.js](api/sponsor.js) |
 | The finder's pages speak 24 languages, from Hausa, Yorùbá and Igbo to Arabic | [web/src/language.js](web/src/language.js), [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md) |
 | A sheet of 12 blank stickers to print, stick on and name later | [web/src/app/sheet.js](web/src/app/sheet.js) |
+| A history of every reward, linked to its payment | [web/src/app/history.js](web/src/app/history.js) |
 | Private messages between finder and owner | [web/src/mail.js](web/src/mail.js), [api/mailbox.js](api/mailbox.js) |
 | Page where anyone can try to cheat | [web/src/proof.js](web/src/proof.js) |
 
@@ -109,10 +110,10 @@ npm start
 ## Tests
 
 - `cargo test`: 22 tests of the contract. They cover every ending, copied claims, early donations, wrong payees and limits.
-- `npm test`: 63 tests. Transactions built by our server are read back with the official Stellar SDK.
+- `npm test`: 64 tests. Transactions built by our server are read back with the official Stellar SDK.
 - `node e2e/journey.mjs`: plays the owner and the finder in a real browser on the live site.
 - `node e2e/judge.mjs`: follows the judge steps above, word for word, in two tabs.
-- `xvfb-run node e2e/extras.mjs`: turns on alerts in real Chrome, checks that a claim rings the phone, and uses the poster, the talking sticker, places, the card, a blank sticker, and pages in Yorùbá and Arabic.
+- `xvfb-run node e2e/extras.mjs`: turns on alerts in real Chrome, checks that a claim rings the phone, and uses the poster, the talking sticker, places, the card, the history, a blank sticker, signing out and in, and pages in Yorùbá and Arabic.
 
 ## Layout
 

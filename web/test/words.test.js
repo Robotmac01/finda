@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { status, summary, tone } from "../src/app/words.js";
+import { past, status, summary, tone } from "../src/app/words.js";
 
 const reward = 50_000_000n;
 const state = (name, more = {}) => ({ latest: { status: name, reward, ...more } });
@@ -23,4 +23,10 @@ test("a thing with no reward, or an unknown one, is safe", () => {
 test("only a found thing asks its owner to act", () => {
   assert.equal(tone(state("Claimed")), "act");
   assert.equal(tone(state("Open")), "wait");
+});
+
+test("the history says where each reward went", () => {
+  const said = ["Open", "Claimed", "Paid", "Donated", "Returned"].map((name) => past({ status: name, reward }));
+  assert.deepEqual(said, ["Lost. $5 is waiting", "Found. $5 to pay", "Returned. You paid $5", "$5 went to charity", "$5 came back to you"]);
+  assert.equal(past({ status: "Something new", reward }), "Safe");
 });

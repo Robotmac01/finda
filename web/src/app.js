@@ -1,6 +1,7 @@
 // The owner's side of Finda. Each screen has its own file in app/, and this opens the right one.
 import { action, el, plain, show } from "./dom.js";
 import { add } from "./app/add.js";
+import { historyPage } from "./app/history.js";
 import { home, lostPage } from "./app/home.js";
 import { posterPage } from "./app/poster.js";
 import { payPage, restore } from "./app/pay.js";
@@ -10,7 +11,7 @@ import { thing } from "./app/thing.js";
 import { welcome } from "./app/welcome.js";
 import { current } from "./wallet.js";
 
-const SCREENS = { add: () => add(), start: add, sheet: sheetPage, lost: lostPage, thing, pay: payPage, poster: posterPage, restore };
+const SCREENS = { add: () => add(), start: add, sheet: sheetPage, lost: lostPage, history: historyPage, thing, pay: payPage, poster: posterPage, restore };
 
 async function route(event) {
   const still = here();

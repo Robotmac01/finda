@@ -79,6 +79,9 @@ try {
   await page.getByRole("heading", { name: "$5 to bring it back." }).waitFor();
   scene("A stranger scans it", "They see the reward before anything else. No app needed.");
   await wait(1800);
+  scene("In their own language", "24 languages, from Yorùbá to Arabic.");
+  for (const language of ["yo", "ar", "en"]) { await page.getByLabel("Language").selectOption(language); await wait(language === "en" ? 700 : 1900); }
+  scene("The sticker talks", "Tap it, and it says there is money for you.");
   await page.getByLabel("Hear it talk").click();
   await wait(2200);
   await page.getByLabel("Hear it talk").click();
@@ -109,6 +112,15 @@ try {
   await wait(1500);
   await glide(330, 900);
   await wait(2600);
+  await page.goto(`${SITE}/app#history`);
+  await page.getByText("Returned. You paid $5").waitFor();
+  scene("Nothing is forgotten", "Every reward, with its payment on Stellar.");
+  await wait(2800);
+  await page.goto(`${SITE}/app#sheet`);
+  await page.reload();
+  await page.locator(".sheet svg[role=img]").nth(11).waitFor();
+  scene("Label everything", "Print 12 stickers. Name each one when you use it.");
+  await wait(3000);
   await page.goto(`${SITE}/proof`);
   const tries = button("Try it");
   await tries.first().waitFor();
