@@ -17,7 +17,16 @@ const problems = [];
 const tab = async () => { const page = await context.newPage(); page.on("pageerror", (error) => problems.push(String(error))); page.on("console", (m) => { if (m.type() === "error") console.log("  [error]", m.text().slice(0, 200)); }); await fingerprint(page); return page; };
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const shot = (page, name) => page.screenshot({ path: `e2e/shots/extra-${name}.png` });
-const picture = async (page, name) => writeFileSync(`e2e/shots/${name}.png`, Buffer.from(await page.locator("img.poster").evaluate(async (image) => [...new Uint8Array(await (await fetch(image.src)).arrayBuffer())])));
+// Copied through a canvas, because the site's security policy does not let scripts fetch pictures.
+const picture = async (page, name) => {
+  const data = await page.locator("img.poster").evaluate(async (image) => {
+    await image.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.naturalWidth, height: image.naturalHeight });
+    canvas.getContext("2d").drawImage(image, 0, 0);
+    return canvas.toDataURL("image/png");
+  });
+  writeFileSync(`e2e/shots/${name}.png`, Buffer.from(data.split(",")[1], "base64"));
+};
 const expect = (truth, what) => { if (!truth) throw new Error(what); };
 
 try {
