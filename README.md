@@ -6,7 +6,7 @@ A QR sticker for your things, with a reward locked on Stellar for whoever brings
 **Video:** [87 seconds on the live site](docs/finda.mp4)  
 **Built for:** Stellar Hacks: Full Orbit
 
-![Four phone screens: the welcome, a sticker with a face, the finder's page, and the owner's dashboard](docs/screens.jpg)
+![Four phone screens: the finder meets the talking sticker, the owner picks its mood, a lost poster, and the dashboard when it was found](docs/screens.jpg)
 
 ## Check it yourself first
 
@@ -44,6 +44,11 @@ It is for anyone who carries keys, a bag, a laptop or a wallet.
 | Lock, claim, pay, cancel, give up, donate | [contracts/finda/src/lib.rs](contracts/finda/src/lib.rs) |
 | Sticker that is a key, so only someone holding it can claim | [web/src/sticker.js](web/src/sticker.js) |
 | Four sticker faces, to print or save as a picture | [web/src/face.js](web/src/face.js) |
+| The sticker's character talks to the finder, in the mood its owner picked | [web/src/talk.js](web/src/talk.js) |
+| An alert on the owner's phone when a claim goes through | [api/push.js](api/push.js), [web/src/app/alerts.js](web/src/app/alerts.js) |
+| Lost poster that proves the reward, without the sticker's key | [web/src/public.js](web/src/public.js), [web/src/art.js](web/src/art.js) |
+| Finder and owner can share where they are | [web/src/thread.js](web/src/thread.js) |
+| A card for the finder, linked to the payment | [web/src/art.js](web/src/art.js) |
 | Account made with a fingerprint | [web/src/wallet.js](web/src/wallet.js) |
 | No network fees for anyone | [api/sponsor.js](api/sponsor.js) |
 | Private messages between finder and owner | [web/src/mail.js](web/src/mail.js), [api/mailbox.js](api/mailbox.js) |
@@ -81,7 +86,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Fees paid for everyone | No way to turn the reward into local money |
 | Printing a sticker | One charity, and it is a test account we made |
 | Four live cheat attempts | A false claim locks that reward until its deadline. The owner can lock another for the real finder |
-| Browser tests of the whole journey | Losing the phone and the passkey loses the account |
+| Alerts, posters, places, finder's card | Losing the phone and the passkey loses the account |
 
 What can go wrong, and what we checked, is in [SECURITY.md](SECURITY.md).
 
@@ -99,9 +104,10 @@ npm start
 ## Tests
 
 - `cargo test`: 22 tests of the contract. They cover every ending, copied claims, early donations, wrong payees and limits.
-- `npm test`: 40 tests. Transactions built by our server are read back with the official Stellar SDK.
+- `npm test`: 54 tests. Transactions built by our server are read back with the official Stellar SDK.
 - `node e2e/journey.mjs`: plays the owner and the finder in a real browser on the live site.
 - `node e2e/judge.mjs`: follows the judge steps above, word for word, in two tabs.
+- `xvfb-run node e2e/extras.mjs`: turns on alerts in real Chrome, checks that a claim rings the phone, and uses the poster, the talking sticker, places and the card.
 
 ## Layout
 

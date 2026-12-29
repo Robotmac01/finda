@@ -6,12 +6,12 @@
 |---|---|---|
 | App | The phone's browser | The sticker's secret, the passkey |
 | Worker | Cloudflare | The key that pays fees. No user keys |
-| Mailbox | Cloudflare, one per sticker | Encrypted messages and their times |
+| Mailbox | Cloudflare, one per sticker | Encrypted messages and their times, and the phones to ring |
 | Contract | Stellar testnet | Sticker public keys, addresses, amounts, deadlines |
 
 ## A sticker is a key
 
-The app makes 32 random bytes. They become an Ed25519 key pair. The secret half goes in the QR code, after the `#` in the link. The public half is stored in the contract. Whoever holds the sticker can sign, and the contract can check.
+The app makes 32 random bytes. They become an Ed25519 key pair. The secret half goes in the QR code, after the `#` in the link. The public half is stored in the contract. Whoever holds the sticker can sign, and the contract can check. A digit after the secret says which mood the sticker has, so the finder meets the same character.
 
 ## The life of a reward
 
@@ -47,8 +47,21 @@ Accounts are smart contracts from OpenZeppelin, made through `smart-account-kit`
 
 The app makes an AES-256-GCM key from the sticker's secret with HKDF. Messages are encrypted on the phone and signed by the sticker. The Worker checks the signature, so only someone with the sticker can write. It keeps the last 100.
 
+The finder's or owner's place is sent as a message too. After a payment, the owner's app sends the transaction's hash the same way, for the finder's card.
+
+## Alerts
+
+1. The owner turns alerts on. The browser gives the app an address at its maker's push service.
+2. The sticker signs that address, and the Worker stores it with that sticker. Only the push services of Google, Apple, Mozilla and Microsoft are accepted.
+3. When a claim succeeds on Stellar, the Worker sends an empty push to each address, signed with a key it made for this.
+4. The phone shows the alert. The words are already in `web/src/sw.js`.
+
+## Lost posters
+
+A poster's link is `/lost#` with the sticker's public half and the thing's name. The page reads the reward from the contract. It cannot claim, because it does not have the secret half.
+
 ## Publishing
 
-GitHub builds the site and sends it to the Worker. GitHub signs a short token that names this repository, branch and workflow, and the Worker checks it. No password is stored. The Worker's own code is uploaded separately, with the settings in `wrangler.json`.
+GitHub builds the site and sends it to the Worker. GitHub signs a short token that names this repository, branch and workflow, and the Worker checks it. No password is stored. The Worker's own code is bundled by the `site` workflow with **server** ticked, and installed by the owner of the Cloudflare account, with the settings in `wrangler.json`.
 
 When testnet is reset, run the `site` workflow with **contract** ticked. It builds the contract, deploys it, runs the four endings again and publishes the new addresses. Then update `deployment.json` here.

@@ -12,7 +12,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, geolocation: { latitude: 6.60184, longitude: 3.35149 }, permissions: ["geolocation"] });
 // Shows where the screen is pressed.
 await context.addInitScript(() => addEventListener("pointerdown", ({ clientX, clientY }) => {
   const dot = document.createElement("i");
@@ -64,17 +64,25 @@ try {
   await button("Lock the reward").waitFor();
   await page.getByText("Hopeful", { exact: true }).scrollIntoViewIfNeeded();
   await wait(700);
-  for (const mood of ["Worried", "Sneaky", "Homesick", "Hopeful"]) { await page.getByText(mood, { exact: true }).click(); await wait(800); }
+  for (const mood of ["Worried", "Hopeful", "Homesick", "Sneaky"]) { await page.getByText(mood, { exact: true }).click(); await wait(800); }
   scene("Lost it? Lock $5", "The money leaves your account and waits in a contract on Stellar.");
   await glide(0, 700);
   await press(button("Lock the reward"));
   await page.getByText("$5 is waiting.").waitFor();
-  await wait(1800);
+  await wait(1200);
+  await press(page.getByRole("link", { name: "Make a lost poster" }));
+  await page.locator("img.poster").waitFor();
+  scene("Post it anywhere", "The poster proves the reward. Only the sticker can claim it.");
+  await wait(4500);
   const secret = await page.evaluate(() => JSON.parse(localStorage.getItem("finda:things"))[0].secret);
-  await page.goto(`${SITE}/t#${secret}`);
+  await page.goto(`${SITE}/t#${secret}.1`);
   await page.getByRole("heading", { name: "$5 to bring it back." }).waitFor();
   scene("A stranger scans it", "They see the reward before anything else. No app needed.");
-  await wait(2500);
+  await wait(1800);
+  await page.getByLabel("Hear it talk").click();
+  await wait(2200);
+  await page.getByLabel("Hear it talk").click();
+  await wait(2200);
   await press(button("Claim it"));
   await page.getByText("$5 is yours when you meet.").waitFor();
   scene("Now it is theirs", "The owner cannot take it back. They agree where to meet.");
@@ -83,7 +91,9 @@ try {
   await page.getByLabel("To the owner").pressSequentially("I have your bag. Bus stop, until four.", { delay: 35 });
   await press(button("Send"));
   await page.locator(".ui-thread").getByText("Bus stop, until four").waitFor();
-  await wait(1200);
+  await press(button("Share my spot"));
+  await page.getByRole("link", { name: "Open this place in Maps" }).waitFor();
+  await wait(1500);
   const code = await page.getByRole("link", { name: "Owner is on this phone" }).getAttribute("href");
   await page.goto(code);
   await button("Pay $5").waitFor();
@@ -92,10 +102,13 @@ try {
   await press(button("Pay $5"));
   await page.getByText("Returned", { exact: true }).waitFor();
   await wait(1200);
-  await page.goto(`${SITE}/t#${secret}`);
+  await page.goto(`${SITE}/t#${secret}.1`);
   await page.getByText("$5 is yours.").waitFor();
   scene("Bag back. Finder paid.", "If an owner never pays, the reward goes to charity.");
-  await wait(3000);
+  await page.locator("img.poster").evaluate((image) => image.decode());
+  await wait(1500);
+  await glide(330, 900);
+  await wait(2600);
   await page.goto(`${SITE}/proof`);
   const tries = button("Try it");
   await tries.first().waitFor();
@@ -134,4 +147,5 @@ list("cards", scenes.map(({ at }, n) => ({ at: n ? at : frames[0].at, file: `car
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-i", `${OUT}/phone.txt`, "-f", "concat", "-i", `${OUT}/cards.txt`, "-filter_complex",
   `[0:v]fps=30,scale=${PHONE.width}:${PHONE.height}:flags=lanczos,pad=1920:1080:${PHONE.x}:${PHONE.y}[phone];[1:v]fps=30,format=rgba[card];[phone][card]overlay=shortest=1,format=yuv420p[out]`,
   "-map", "[out]", "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-movflags", "+faststart", `${OUT}/finda.mp4`], { stdio: "inherit" });
+writeFileSync(`${OUT}/scenes.json`, JSON.stringify(scenes.map(({ at, title }) => ({ title, at: (at - frames[0].at) / 1000 }))));
 console.log(`${frames.length} frames, ${((end - frames[0].at) / 1000).toFixed(0)} seconds`);

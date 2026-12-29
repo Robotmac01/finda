@@ -17,8 +17,8 @@
 
 **Working product, 30.** The full journey runs on the live site: account, sticker, reward, claim, message, payment. [Browser tests play it](https://github.com/Robotmac01/finda/actions/runs/52488197727).
 
-**Innovation, 25.** The sticker is a key that the contract checks. The finder's claim is bound to them and cannot be copied. The owner cannot keep the money by refusing to pay, so refusing gains nothing.
+**Innovation, 25.** The sticker is a key that the contract checks. The finder's claim is bound to them and cannot be copied. The owner cannot keep the money by refusing to pay, so refusing gains nothing. A poster proves the reward to anyone without giving away the key to claim it.
 
-**Market fit, 25.** Everyone loses things. The finder needs only a camera and a fingerprint. Test money today. USDC and a way to cash out come next.
+**Market fit, 25.** Everyone loses things. The finder needs only a camera and a fingerprint. The owner's phone rings when something is found, and a poster can go on WhatsApp. Test money today. USDC and a way to cash out come next.
 
-**Code quality, 20.** 22 contract tests, 40 server and app tests, and two browser tests. Checks run on every push.
+**Code quality, 20.** 22 contract tests, 54 server and app tests, and three browser tests. Checks run on every push.

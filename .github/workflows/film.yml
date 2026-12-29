@@ -15,5 +15,5 @@ jobs:
       - run: node e2e/film.mjs
       - name: Keep the film on its own branch
         run: |
-          mkdir out && cp e2e/film/finda.mp4 out/ && cd out && git init -q -b film && git add . && git -c user.name=finda -c user.email=finda@users.noreply.github.com commit -qm "Film of the live app"
+          mkdir out && cp e2e/film/finda.mp4 e2e/film/scenes.json out/ && cd out && git init -q -b film && git add . && git -c user.name=finda -c user.email=finda@users.noreply.github.com commit -qm "Film of the live app"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" film

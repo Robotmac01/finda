@@ -79,7 +79,7 @@ async function watch() {
   if (!sticker || document.hidden) return;
   const state = await look(sticker.tag);
   const now = `${state?.cases}${state?.latest?.status}`;
-  if (last && now !== last) await page();
+  if (last && now !== last) { await page(); scrollTo({ top: 0, behavior: "smooth" }); }
   last = now;
 }
 const start = () => page().catch((error) => { console.error(error); show(hero(el("h1", { class: "m-text-2" }, "That did not load."), el("p", { class: "m-text-4" }, plain(error)), action("Try again", "Loading", start))); });

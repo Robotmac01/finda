@@ -28,13 +28,16 @@ The contract has no admin and cannot be upgraded. The list of charities is fixed
 - **An owner who does not pay.** The finder gets nothing, but the owner loses the money too.
 - **Messages.** Anyone who has scanned the sticker can read its messages. Do not write home addresses.
 - **A lost phone.** The passkey is the account. If it is not backed up by the phone's maker, the account cannot be recovered. The sticker's secret is also kept in the browser.
-- **What the public can see.** The public half of each sticker, account addresses, amounts and times are on Stellar. The name of the item is not.
+- **A lost poster** is public. It shows the name of the thing and links it to its public record on Stellar. It holds the public half of the sticker, so it cannot be used to claim.
+- **A shared place** is encrypted like any message, and rounded to about ten metres. Anyone with the sticker can open it. The map opens on Google Maps, which then sees the place.
+- **Alerts** go through the browser maker's service, such as Google or Apple. They arrive empty, so that service learns the time but not what was found. Five phones can listen to one sticker, and the first ones stay. A finder who has scanned the sticker could also listen.
+- **What the public can see.** The public half of each sticker, account addresses, amounts and times are on Stellar. The name of the item is not, unless its owner shares a poster.
 - **Our server** sees IP addresses, and when messages are sent.
 
 ## Checks we ran
 
-- 22 contract tests and 40 server and app tests.
-- Two browser tests on the live site, with a virtual fingerprint reader. One plays the full journey. The other follows the README's steps for judges, word for word.
+- 22 contract tests and 54 server and app tests.
+- Three browser tests on the live site, with a virtual fingerprint reader. One plays the full journey. The other follows the README's steps for judges, word for word. The third uses alerts, posters, places and the card.
 - Four attempts to cheat against the live contract. They can be repeated at `/proof`.
 - A search of the files and the git history for keys.
 
