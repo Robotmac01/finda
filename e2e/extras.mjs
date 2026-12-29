@@ -142,6 +142,20 @@ try {
   expect(await reader.locator("#view").getAttribute("dir") === "rtl", "Arabic should read from the right");
   await shot(reader, "arabic");
   console.log("ok  The finder reads it in another language, and the choice is kept");
+
+  await family.goto(`${SITE}/app`);
+  await family.getByRole("heading", { name: "$15" }).waitFor();
+  const signOut = async () => { await family.getByLabel("Account").click(); await button(family, "Sign out").click(); await button(family, "I have an account").waitFor(); };
+  await signOut();
+  await button(family, "I have an account").click();
+  await family.getByRole("heading", { name: "$15" }).waitFor();
+  await family.getByText("House keys").first().waitFor();
+  console.log("ok  Signing out and in again keeps the balance and the things");
+  await signOut();
+  await button(family, "Create my account").click();
+  await family.getByRole("heading", { name: "$20" }).waitFor();
+  await family.getByText("Nothing labelled yet.").waitFor();
+  console.log("ok  Somebody else on the same phone does not see them");
   if (problems.length) throw new Error(`Errors on the page: ${problems.join("; ")}`);
   console.log("All the extras work.");
 } catch (error) {

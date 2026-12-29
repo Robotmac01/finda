@@ -14,11 +14,11 @@ export const shelf = {
   },
 };
 
-/** Every sticker on this phone, with what the contract says about it now. */
-export const load = () => Promise.all(shelf.all().map(async (thing) => {
+/** This account's stickers on this phone, with what the contract says about them now. Two people can share a phone. */
+export const load = async () => (await Promise.all(shelf.all().map(async (thing) => {
   const sticker = openSticker(thing.secret);
   return { ...thing, sticker, state: await look(sticker.tag) };
-}));
+}))).filter(({ state }) => !state || state.owner === session.me);
 
 /** Kept so that the next visit starts with this dashboard. early.js puts it back. */
 export const last = {
