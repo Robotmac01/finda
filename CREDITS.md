@@ -28,4 +28,6 @@ The people in the photos have no link to Finda and have not endorsed it.
 
 **Study:** Cohn, Maréchal, Tannenbaum and Zünd, "Civic honesty around the globe", Science, 2019.
 
+**Film:** the voice is "George", an AI voice from ElevenLabs, made with vidIQ. The music was made for Finda with code and samples nothing.
+
 **AI:** Claude, by Anthropic, wrote most of the code, tests and documents, directed by INDUSTRIALIST.
