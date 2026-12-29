@@ -1,3 +1,5 @@
+<img src="web/src/icon-192.png" width="72" alt="Finda's logo, a green face with big eyes">
+
 # Finda
 
 A QR sticker for your things, with a reward locked on Stellar for whoever brings them back.
