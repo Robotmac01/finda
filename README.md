@@ -2,7 +2,8 @@
 
 A QR sticker for your things, with a reward locked on Stellar for whoever brings them back.
 
-**Live:** https://finda.mobin-api.workers.dev (Stellar testnet, test money, no install)
+**Live:** https://finda.mobin-api.workers.dev (Stellar testnet, test money, no install)  
+**Video:** [87 seconds on the live site](docs/finda.mp4)  
 **Built for:** Stellar Hacks: Full Orbit
 
 ![Four phone screens: the welcome, a sticker with a face, the finder's page, and the owner's dashboard](docs/screens.jpg)
@@ -16,7 +17,7 @@ A QR sticker for your things, with a reward locked on Stellar for whoever brings
 | An owner paid a finder | [Transaction](https://stellar.expert/explorer/testnet/tx/05eaa9b11822c8b4fbb2ef6d15ea51d1a91f495f2ac7943b1f109532f58fb87b) |
 | An owner never paid, so charity got it | [Transaction](https://stellar.expert/explorer/testnet/tx/c3e89b46128475670b4d4c4f40c2f3a60fa90e1f2a6f22cea28326e279b895e8) |
 | The live code is this code | [Compare the two hashes](https://finda.mobin-api.workers.dev/proof), at the bottom of the page |
-| The whole app works | [Browser test on the live site](https://github.com/Robotmac01/finda/actions/runs/52431277784) |
+| The whole app works | [Browser test on the live site](https://github.com/Robotmac01/finda/actions/runs/52434382364) |
 
 ## For judges, three minutes
 
@@ -79,7 +80,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Fingerprint accounts, stickers, messages, payment | Test dollars that we issue, not USDC |
 | Fees paid for everyone | No way to turn the reward into local money |
 | Printing a sticker | One charity, and it is a test account we made |
-| Four live cheat attempts | A false claim locks the reward until its deadline |
+| Four live cheat attempts | A false claim locks that reward until its deadline. The owner can lock another for the real finder |
 | Browser test of the whole journey | Losing the phone and the passkey loses the account |
 
 What can go wrong, and what we checked, is in [SECURITY.md](SECURITY.md).
@@ -98,7 +99,7 @@ npm start
 ## Tests
 
 - `cargo test`: 22 tests of the contract. They cover every ending, copied claims, early donations, wrong payees and limits.
-- `npm test`: 30 tests. Transactions built by our server are read back with the official Stellar SDK.
+- `npm test`: 36 tests. Transactions built by our server are read back with the official Stellar SDK.
 - `node e2e/journey.mjs`: plays the owner and the finder in a real browser on the live site.
 
 ## Layout
@@ -106,10 +107,10 @@ npm start
 ```
 contracts/finda   the contract and its tests
 api               the server: fees, messages, site
-web               the site and the app
+web               the site and the app, with one file per screen in web/src/app
 scripts           run, deploy and publish
-e2e               the browser test
-docs              architecture, demo script, submission
+e2e               the browser test, and the script that filmed the video
+docs              architecture, video, demo script, submission
 ```
 
 ## Credits and license

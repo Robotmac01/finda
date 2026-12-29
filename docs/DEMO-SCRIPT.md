@@ -1,6 +1,6 @@
 # Demo script
 
-A video is optional for this hackathon. This is a plan for two minutes, on the live site.
+[finda.mp4](finda.mp4) is a silent film of the live site, made by [film.mjs](../e2e/film.mjs). Its fingerprint is simulated. This is a plan for a spoken version of two minutes.
 
 | Time | On screen | Said |
 |---|---|---|

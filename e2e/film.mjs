@@ -73,7 +73,7 @@ try {
   const secret = await page.evaluate(() => JSON.parse(localStorage.getItem("finda:things"))[0].secret);
   await page.goto(`${SITE}/t#${secret}`);
   await page.getByRole("heading", { name: "$5 to bring it back." }).waitFor();
-  scene("A stranger scans it", "They see the real money first. They need no app.");
+  scene("A stranger scans it", "They see the reward before anything else. No app needed.");
   await wait(2500);
   await press(button("Claim it"));
   await page.getByText("$5 is yours when you meet.").waitFor();
