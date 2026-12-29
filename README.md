@@ -81,6 +81,8 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Four live cheat attempts | A false claim locks the reward until its deadline |
 | Browser test of the whole journey | Losing the phone and the passkey loses the account |
 
+What can go wrong, and what we checked, is in [SECURITY.md](SECURITY.md).
+
 ## How to run
 
 You need Node 22.12 or newer. There are no settings and no keys.
