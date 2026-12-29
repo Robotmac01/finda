@@ -21,4 +21,4 @@
 
 **Market fit, 25.** Everyone loses things. The finder needs only a camera and a fingerprint. The owner's phone rings when something is found, and a poster can go on WhatsApp. The finder can be anyone, so their pages speak 24 languages. A family can print 12 stickers at once. Test money today. USDC and a way to cash out come next.
 
-**Code quality, 20.** 22 contract tests, 62 server and app tests, and three browser tests. Checks run on every push.
+**Code quality, 20.** 22 contract tests, 63 server and app tests, and three browser tests. Checks run on every push.

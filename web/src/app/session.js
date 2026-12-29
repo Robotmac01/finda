@@ -26,6 +26,12 @@ export const last = {
   clear: () => localStorage.removeItem("finda:last"),
 };
 
+/** Says whether the person is still where they were. A slow screen asks before it draws, so it never covers a newer one. */
+export const here = () => {
+  const { hash } = location;
+  return () => location.hash === hash;
+};
+
 /** Opens a screen, and opens it again when it is already the current one. */
 export const go = (hash) => {
   if (location.hash === hash || (hash === "#" && !location.hash)) dispatchEvent(new Event("hashchange"));

@@ -7,15 +7,18 @@ import { newSecret, openSticker, readLink } from "../sticker.js";
 import { approve } from "../wallet.js";
 import { keepListening } from "./alerts.js";
 import { frame, notice } from "./frame.js";
-import { go, session, shelf } from "./session.js";
+import { go, here, session, shelf } from "./session.js";
 
 /** Names a thing. `link` is what a blank sticker from a sheet carries. Without one, a new sticker is made. */
 export async function add(link) {
+  const still = here();
   const { secret, mood } = readLink(link ?? "");
   const blank = openSticker(secret);
   frame("plus", blank ? "Name this sticker" : "Add a thing");
   if (link && !blank) return notice("Not a Finda sticker.");
-  if (blank && await look(blank.tag)) return notice("Already in use.", "Somebody has named this sticker.");
+  const taken = blank && await look(blank.tag);
+  if (!still()) return;
+  if (taken) return notice("Already in use.", "Somebody has named this sticker.");
   const name = el("input", { class: "m-field__input", id: "name", maxlength: 40, autocomplete: "off", placeholder: "Black backpack" });
   show(el("section", { class: "ui-block" },
     !blank && el("a", { class: "ui-text", href: "#sheet" }, "Print a sheet of 12 instead"),

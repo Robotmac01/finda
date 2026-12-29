@@ -3,7 +3,8 @@ import { beforeEach, test } from "node:test";
 
 const kept = new Map();
 globalThis.localStorage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) };
-const { shelf } = await import("../src/app/session.js");
+globalThis.location = { hash: "" };
+const { here, shelf } = await import("../src/app/session.js");
 beforeEach(() => kept.clear());
 
 test("a phone keeps its stickers in the order they were made", () => {
@@ -22,4 +23,12 @@ test("adding a sticker again updates it and makes no copy", () => {
 test("damaged storage reads as an empty phone", () => {
   kept.set("finda:things", "{not json");
   assert.deepEqual(shelf.all(), []);
+});
+
+test("a slow screen knows when the person has moved on", () => {
+  location.hash = "#thing=1";
+  const still = here();
+  assert.ok(still());
+  location.hash = "#poster=1";
+  assert.ok(!still());
 });

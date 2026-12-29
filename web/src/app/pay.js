@@ -5,14 +5,16 @@ import { readMail, sendReceipt } from "../mail.js";
 import { fromHex, openSticker } from "../sticker.js";
 import { approve } from "../wallet.js";
 import { frame, notice } from "./frame.js";
-import { go, session, shelf } from "./session.js";
+import { go, here, session, shelf } from "./session.js";
 
 /** The finder's phone shows a code. Scanning it opens this page, and the contract checks the name. */
 export async function payPage(text) {
+  const still = here();
   const [id, number, finder] = text.split(".");
   frame("home", "Pay the finder");
   const kept = shelf.all().find(({ secret }) => openSticker(secret)?.id === id);
   const state = /^[0-9a-f]{64}$/.test(id) ? await look(fromHex(id)) : null;
+  if (!still()) return;
   if (!state) return notice("Not a Finda code.");
   if (state.owner !== session.me) return notice("Not your item.", "Sign in with the account that made its sticker.");
   const { latest } = state;

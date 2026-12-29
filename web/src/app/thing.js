@@ -7,7 +7,7 @@ import { thread } from "../thread.js";
 import { approve } from "../wallet.js";
 import { stickerCard } from "./card.js";
 import { frame, notice, tile } from "./frame.js";
-import { session, shelf } from "./session.js";
+import { here, session, shelf } from "./session.js";
 import { mark, watch } from "./watch.js";
 import { summary, tone } from "./words.js";
 
@@ -15,14 +15,16 @@ const DOLLAR = 10_000_000n;
 const DAY = 86_400;
 
 export async function thing(id) {
+  const still = here();
   const kept = shelf.all().find(({ secret }) => openSticker(secret)?.id === id);
   frame("home", kept?.name ?? "My things");
   if (!kept) return notice("Not on this phone.", "Scan the sticker, then tap \"This is mine\".");
   const sticker = openSticker(kept.secret);
   const state = await look(sticker.tag);
   const { latest } = state;
-  const refresh = () => thing(id);
+  const refresh = () => still() && thing(id);
   const talk = await thread(sticker, "owner");
+  if (!still()) return;
   const head = el("section", { class: "dash-head" }, tile(kept.name), el("h1", {}, kept.name), el("span", { class: `ui-tag ui-tag--${tone(state)}` }, summary(state)));
   show(
     head,

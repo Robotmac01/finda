@@ -6,12 +6,14 @@ import { moodOf } from "../face.js";
 import { publicLink } from "../public.js";
 import { openSticker } from "../sticker.js";
 import { frame, notice } from "./frame.js";
-import { shelf } from "./session.js";
+import { here, shelf } from "./session.js";
 
 export async function posterPage(id) {
+  const still = here();
   frame("home", "Lost poster", `#thing=${id}`);
   const kept = shelf.all().find(({ secret }) => openSticker(secret)?.id === id);
   const { latest } = kept ? await look(openSticker(kept.secret).tag) : {};
+  if (!still()) return;
   if (latest?.status !== "Open") return notice("No poster needed.", "This is not waiting for a finder.");
   const mood = moodOf(id, kept.look);
   const link = publicLink(location.origin, id, kept.name, mood);
@@ -30,6 +32,7 @@ export async function posterPage(id) {
   };
   seen.addEventListener("input", draw);
   await draw();
+  if (!still()) return;
   show(el("section", { class: "ui-block" },
     picture,
     el("div", { class: "m-field" }, el("label", { class: "m-field__label", for: "seen" }, "Last seen (optional)"), seen),
