@@ -14,6 +14,7 @@ const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir()
 });
 context.setDefaultTimeout(90_000);
 const problems = [];
+let elsewhere;
 const tab = async (people = context) => { const page = await people.newPage(); page.on("pageerror", (error) => problems.push(String(error))); page.on("console", (m) => { if (m.type() === "error") console.log("  [error]", m.text().slice(0, 200)); }); await fingerprint(page); return page; };
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const shot = (page, name) => page.screenshot({ path: `e2e/shots/extra-${name}.png` });
@@ -108,7 +109,7 @@ try {
   console.log("ok  The finder has a card that links to the payment");
 
   // Somebody new, in another browser, who was given a sheet of stickers.
-  const elsewhere = await chromium.launch({ channel: "chrome", headless: false });
+  elsewhere = await chromium.launch({ channel: "chrome", headless: false });
   const people = await elsewhere.newContext({ viewport: { width: 390, height: 844 } });
   people.setDefaultTimeout(90_000);
   const family = await tab(people);
@@ -145,4 +146,4 @@ try {
 } catch (error) {
   for (const [i, page] of context.pages().entries()) await page.screenshot({ path: `e2e/shots/extra-failed-${i}.png` }).catch(() => {});
   throw error;
-} finally { await context.close(); }
+} finally { await elsewhere?.close(); await context.close(); }
