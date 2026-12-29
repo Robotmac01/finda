@@ -123,6 +123,7 @@ try {
   await family.getByText("$5 is waiting.").waitFor();
   await family.goto(`${SITE}/app#sheet`);
   await family.reload();
+  await family.locator(".sheet svg[role=img]").nth(11).waitFor();
   expect(await family.locator(".sheet svg[role=img]").count() === 12, "A sheet should have 12 stickers");
   await shot(family, "sheet");
   console.log("ok  A blank sticker from a sheet is scanned, named and used");
