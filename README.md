@@ -51,6 +51,8 @@ It is for anyone who carries keys, a bag, a laptop or a wallet.
 | A card for the finder, linked to the payment | [web/src/art.js](web/src/art.js) |
 | Account made with a fingerprint | [web/src/wallet.js](web/src/wallet.js) |
 | No network fees for anyone | [api/sponsor.js](api/sponsor.js) |
+| The finder's pages speak 24 languages, from Hausa, Yorùbá and Igbo to Arabic | [web/src/language.js](web/src/language.js), [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md) |
+| A sheet of 12 blank stickers to print, stick on and name later | [web/src/app/sheet.js](web/src/app/sheet.js) |
 | Private messages between finder and owner | [web/src/mail.js](web/src/mail.js), [api/mailbox.js](api/mailbox.js) |
 | Page where anyone can try to cheat | [web/src/proof.js](web/src/proof.js) |
 
@@ -87,6 +89,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Printing a sticker | One charity, and it is a test account we made |
 | Four live cheat attempts | A false claim locks that reward until its deadline. The owner can lock another for the real finder |
 | Alerts, posters, places, finder's card | Losing the phone and the passkey loses the account |
+| Finder's pages in 24 languages | The translations were written with AI. Fluent speakers have not checked them. The owner's app is in English |
 
 What can go wrong, and what we checked, is in [SECURITY.md](SECURITY.md).
 
@@ -104,10 +107,10 @@ npm start
 ## Tests
 
 - `cargo test`: 22 tests of the contract. They cover every ending, copied claims, early donations, wrong payees and limits.
-- `npm test`: 61 tests. Transactions built by our server are read back with the official Stellar SDK.
+- `npm test`: 62 tests. Transactions built by our server are read back with the official Stellar SDK.
 - `node e2e/journey.mjs`: plays the owner and the finder in a real browser on the live site.
 - `node e2e/judge.mjs`: follows the judge steps above, word for word, in two tabs.
-- `xvfb-run node e2e/extras.mjs`: turns on alerts in real Chrome, checks that a claim rings the phone, and uses the poster, the talking sticker, places and the card.
+- `xvfb-run node e2e/extras.mjs`: turns on alerts in real Chrome, checks that a claim rings the phone, and uses the poster, the talking sticker, places, the card, a blank sticker, and pages in Yorùbá and Arabic.
 
 ## Layout
 
@@ -117,7 +120,7 @@ api               the server: fees, messages, site
 web               the site and the app, with one file per screen in web/src/app
 scripts           run, deploy and publish
 e2e               the browser tests, and the script that filmed the video
-docs              architecture, video, demo script, submission
+docs              architecture, video, demo script, translations, submission
 ```
 
 ## Credits and license

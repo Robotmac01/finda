@@ -19,6 +19,6 @@
 
 **Innovation, 25.** The sticker is a key that the contract checks. The finder's claim is bound to them and cannot be copied. The owner cannot keep the money by refusing to pay, so refusing gains nothing. A poster proves the reward to anyone without giving away the key to claim it.
 
-**Market fit, 25.** Everyone loses things. The finder needs only a camera and a fingerprint. The owner's phone rings when something is found, and a poster can go on WhatsApp. Test money today. USDC and a way to cash out come next.
+**Market fit, 25.** Everyone loses things. The finder needs only a camera and a fingerprint. The owner's phone rings when something is found, and a poster can go on WhatsApp. The finder can be anyone, so their pages speak 24 languages. A family can print 12 stickers at once. Test money today. USDC and a way to cash out come next.
 
-**Code quality, 20.** 22 contract tests, 61 server and app tests, and three browser tests. Checks run on every push.
+**Code quality, 20.** 22 contract tests, 62 server and app tests, and three browser tests. Checks run on every push.

@@ -82,6 +82,17 @@ test("other actions, and refused claims, ring nobody", async () => {
   assert.equal(rung.length, 0);
 });
 
+test("a busy push service is asked again", async () => {
+  rung.length = 0;
+  answer = 503;
+  await app.post("/api/relay", { func: func("found"), auth: [] });
+  await settled(5);
+  answer = 201;
+  await settled(10);
+  await new Promise((done) => setTimeout(done, 300));
+  assert.equal(rung.length, 10);
+});
+
 test("a phone that turned alerts off is forgotten", async () => {
   rung.length = 0;
   answer = 410;

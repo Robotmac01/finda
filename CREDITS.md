@@ -30,4 +30,4 @@ The people in the photos have no link to Finda and have not endorsed it.
 
 **Film:** the voice is "George", an AI voice from ElevenLabs, made with vidIQ. The music was made for Finda and uses no samples.
 
-**AI:** Claude, by Anthropic, wrote most of the code, tests and documents, directed by INDUSTRIALIST.
+**AI:** Claude, by Anthropic, wrote most of the code, tests, documents and translations, directed by INDUSTRIALIST.

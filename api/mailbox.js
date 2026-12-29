@@ -27,17 +27,21 @@ export class Mailbox extends DurableObject {
     return true;
   }
 
-  /** Rings every phone, and forgets the ones that no longer want it. */
+  /** Rings every phone, and forgets the ones that no longer want it. A busy push service is asked three times. */
   async ring(contact) {
     const { sql } = this.ctx.storage;
     const sponsor = this.env.SPONSOR.getByName("sponsor");
     await Promise.all(sql.exec("SELECT endpoint FROM phones").toArray().map(async ({ endpoint }) => {
-      try {
-        const authorization = await sponsor.pushPass(new URL(endpoint).origin, contact);
-        const { status } = await fetch(endpoint, { method: "POST", body: new Uint8Array(0), headers: { authorization, ttl: "86400", urgency: "high" } });
-        if (status === 404 || status === 410) sql.exec("DELETE FROM phones WHERE endpoint = ?", endpoint);
-        else if (status >= 400) console.warn("A phone could not be rung", status);
-      } catch (error) { console.warn(error); }
+      for (const wait of [0, 500, 2000]) {
+        await new Promise((done) => setTimeout(done, wait));
+        try {
+          const authorization = await sponsor.pushPass(new URL(endpoint).origin, contact);
+          const { status } = await fetch(endpoint, { method: "POST", body: new Uint8Array(0), headers: { authorization, ttl: "86400", urgency: "high" } });
+          if (status === 404 || status === 410) sql.exec("DELETE FROM phones WHERE endpoint = ?", endpoint);
+          if (status < 500 && status !== 429) return;
+          console.warn("A phone could not be rung", status);
+        } catch (error) { console.warn(error); }
+      }
     }));
   }
 

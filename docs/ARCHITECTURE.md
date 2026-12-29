@@ -60,6 +60,12 @@ The finder's or owner's place is sent as a message too. After a payment, the own
 
 A poster's link is `/lost#` with the sticker's public half and the thing's name. The page reads the reward from the contract. It cannot claim, because it does not have the secret half.
 
+## Blank stickers and languages
+
+A sheet holds 12 new secrets, made in the browser and kept nowhere else. Scanning one shows that the contract has no owner for it, and offers to use it.
+
+The finder's pages pick the browser's language, or the one the finder chose. The English sentence is the key, so a missing translation shows English. A language loads only when it is used.
+
 ## Publishing
 
 GitHub builds the site and sends it to the Worker. GitHub signs a short token that names this repository, branch and workflow, and the Worker checks it. No password is stored. The Worker's own code is bundled by the `site` workflow with **server** ticked, and installed by the owner of the Cloudflare account, with the settings in `wrangler.json`.

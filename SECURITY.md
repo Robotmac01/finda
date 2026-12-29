@@ -29,6 +29,7 @@ The contract has no admin and cannot be upgraded. The list of charities is fixed
 - **Messages.** Anyone who has scanned the sticker can read its messages. Do not write home addresses.
 - **A lost phone.** The passkey is the account. If it is not backed up by the phone's maker, the account cannot be recovered. The sticker's secret is also kept in the browser.
 - **A lost poster** is public. It shows the name of the thing and links it to its public record on Stellar. It holds the public half of the sticker, so it cannot be used to claim.
+- **A blank sticker** belongs to whoever names it first. Keep a printed sheet to yourself until its stickers are used.
 - **A shared place** is encrypted like any message, and rounded to about ten metres. Anyone with the sticker can open it. The map opens on Google Maps, which then sees the place.
 - **Alerts** go through the browser maker's service, such as Google or Apple. They arrive empty, so that service learns the time but not what was found. Five phones can listen to one sticker, and the first ones stay. A finder who has scanned the sticker could also listen.
 - **What the public can see.** The public half of each sticker, account addresses, amounts and times are on Stellar. The name of the item is not, unless its owner shares a poster.
@@ -36,8 +37,8 @@ The contract has no admin and cannot be upgraded. The list of charities is fixed
 
 ## Checks we ran
 
-- 22 contract tests and 61 server and app tests.
-- Three browser tests on the live site, with a virtual fingerprint reader. One plays the full journey. The other follows the README's steps for judges, word for word. The third uses alerts, posters, places and the card.
+- 22 contract tests and 62 server and app tests.
+- Three browser tests on the live site, with a virtual fingerprint reader. One plays the full journey. The other follows the README's steps for judges, word for word. The third uses alerts, posters, places, the card, a blank sticker and two languages.
 - Four attempts to cheat against the live contract. They can be repeated at `/proof`.
 - A search of the files and the git history for keys.
 
@@ -46,6 +47,7 @@ The contract has no admin and cannot be upgraded. The list of charities is fixed
 - We did not audit `smart-account-kit` or the OpenZeppelin account contract. The kit's authors say it is not audited.
 - We did not test on many real phones. The browser tests use Chrome.
 - We did not test heavy use.
+- No fluent speaker has checked the [translations](docs/TRANSLATIONS.md).
 
 ## Report a problem
 

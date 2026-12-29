@@ -14,7 +14,7 @@ const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir()
 });
 context.setDefaultTimeout(90_000);
 const problems = [];
-const tab = async () => { const page = await context.newPage(); page.on("pageerror", (error) => problems.push(String(error))); page.on("console", (m) => { if (m.type() === "error") console.log("  [error]", m.text().slice(0, 200)); }); await fingerprint(page); return page; };
+const tab = async (people = context) => { const page = await people.newPage(); page.on("pageerror", (error) => problems.push(String(error))); page.on("console", (m) => { if (m.type() === "error") console.log("  [error]", m.text().slice(0, 200)); }); await fingerprint(page); return page; };
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const shot = (page, name) => page.screenshot({ path: `e2e/shots/extra-${name}.png` });
 // Copied through a canvas, because the site's security policy does not let scripts fetch pictures.
@@ -107,11 +107,16 @@ try {
   expect(/\/tx\/[0-9a-f]{64}$/.test(await finder.getByRole("link", { name: "See it on Stellar" }).getAttribute("href")), "The card should link to the payment");
   console.log("ok  The finder has a card that links to the payment");
 
-  const family = await tab();
+  // Somebody new, in another browser, who was given a sheet of stickers.
+  const elsewhere = await chromium.launch({ channel: "chrome", headless: false });
+  const people = await elsewhere.newContext({ viewport: { width: 390, height: 844 } });
+  people.setDefaultTimeout(90_000);
+  const family = await tab(people);
   // A blank sticker from a sheet is only a link that nobody has registered yet.
   const blank = await family.evaluate(() => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
   await family.goto(`${SITE}/t#${blank}.2`);
   await family.getByRole("link", { name: "Use this sticker" }).click();
+  await button(family, "Create my account").click();
   await family.getByLabel("What is it?").fill("House keys");
   await button(family, "Use this sticker").click();
   await button(family, "Lock the reward").click();
