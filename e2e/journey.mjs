@@ -2,6 +2,7 @@
 // Chrome's virtual authenticator stands in for the fingerprint. Everything else is real.
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
+import { fingerprint } from "./fingerprint.mjs";
 
 const SITE = process.env.SITE_URL ?? "https://finda.mobin-api.workers.dev";
 const SLOW = 90_000;
@@ -29,11 +30,6 @@ const step = async (what, work) => {
   }
   console.log(`ok  ${what}  (${((Date.now() - from) / 1000).toFixed(1)} s)`);
 };
-async function fingerprint(page) {
-  const session = await context.newCDPSession(page);
-  await session.send("WebAuthn.enable");
-  await session.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
-}
 
 try {
   const page = await open("/app");
